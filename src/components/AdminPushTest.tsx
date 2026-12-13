@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { Send } from "lucide-react";
 import { ApiError, mentiaApi, type TestPushResult } from "../services/api";
+import { Button, Panel, TextField } from "../ui";
 
 const failureDescriptions: Record<string, string> = {
   UNAUTHORIZED: "El proveedor exige autenticación válida (HTTP 401). Revisar la configuración VAPID del backend.",
@@ -49,24 +51,21 @@ export function AdminPushTest({ token }: { token: string }) {
   }
 
   return (
-    <section className="flow-card space-y-3" aria-label="Probar notificaciones">
-      <h2 className="text-xl font-bold">Probar notificaciones</h2>
-      <p className="text-sm opacity-80">
+    <Panel as="section" className="screen-section" aria-label="Probar notificaciones">
+      <h2>Probar notificaciones</h2>
+      <p className="screen-note">
         Herramienta de debug: manda ahora el aviso de recordatorio a una cuenta, sin mirar su racha. La cuenta tiene que
         haber activado el recordatorio en su navegador. No cuenta como el aviso del día.
       </p>
-      <form className="flex flex-wrap items-end gap-3" onSubmit={send}>
-        <label className="flex-1 min-w-48">
-          Alias de la cuenta
-          <input className="w-full rounded-xl border border-slate-400/40 bg-canvas px-3 py-2 text-ink" required maxLength={30}
-            autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} />
-        </label>
-        <button className="flow-primary" disabled={busy || !username.trim()}>
+      <form className="admin-push-form" onSubmit={send}>
+        <TextField label="Alias de la cuenta" required maxLength={30} autoComplete="off"
+          value={username} onChange={(e) => setUsername(e.target.value)} />
+        <Button type="submit" icon={<Send aria-hidden="true" size={18} />} disabled={busy || !username.trim()}>
           {busy ? "Enviando…" : "Enviar aviso de prueba"}
-        </button>
+        </Button>
       </form>
-      {message && <p role="status">{message}</p>}
-      {error && <p role="alert" className="text-rose-600 dark:text-rose-300">{error}</p>}
-    </section>
+      {message && <p role="status" className="admin-message">{message}</p>}
+      {error && <p role="alert" className="admin-message" data-tone="danger">{error}</p>}
+    </Panel>
   );
 }

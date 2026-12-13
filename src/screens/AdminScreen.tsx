@@ -2,7 +2,9 @@ import React from "react";
 import { useJourney } from "../context/JourneyContext";
 import { useApiData } from "../hooks/useApiData";
 import { mentiaApi, type ConsistencyGroup, type ConsistencyReport } from "../services/api";
+import { Download } from "lucide-react";
 import { Panel } from "./FlowScreens";
+import { Button, Panel as Card, Stat } from "../ui";
 import { AdminPushTest } from "../components/AdminPushTest";
 
 /** Por debajo de esta cantidad de usuarios, los promedios de un grupo se marcan como poco representativos. */
@@ -35,41 +37,37 @@ export function AdminScreen() {
   const data = report.data;
   const trained = data.groups.filter((g) => g.minActiveDays > 0);
   return (
-    <Panel title="Panel admin">
-      <p className="text-sm text-slate-600 dark:text-slate-300 mb-5">
-        Evolución del desempeño dentro de MentIA según la constancia: cada usuario cae en un grupo según la cantidad de
-        días en los que completó al menos una sesión. Solo hay agregados por grupo, sin datos individuales. No incluye
-        cuentas admin.
-      </p>
+    <Panel title="Panel admin" subtitle="Evolución del desempeño dentro de MentIA según la constancia: cada usuario cae en un grupo según la cantidad de días en los que completó al menos una sesión. Solo hay agregados por grupo, sin datos individuales. No incluye cuentas admin.">
+      <Card as="section" tone="highlight" className="admin-totals" aria-label="Totales">
+        <Stat value={data.totals.users} label="Usuarios" />
+        <Stat size="md" value={data.totals.usersWithStartingPoint} label="Con evaluación inicial" />
+        <Stat size="md" value={data.totals.usersWithTraining} label="Con al menos una sesión" />
+        <Stat size="md" value={data.totals.sessionsCompleted} label="Sesiones completadas" />
+        <Stat size="md" value={percent(data.totals.abandonRate)} label="Abandono" />
+      </Card>
 
-      <section className="admin-tiles mb-5" aria-label="Totales">
-        <Tile label="Usuarios" value={data.totals.users} />
-        <Tile label="Con evaluación inicial" value={data.totals.usersWithStartingPoint} />
-        <Tile label="Con al menos una sesión" value={data.totals.usersWithTraining} />
-        <Tile label="Sesiones completadas" value={data.totals.sessionsCompleted} />
-        <Tile label="Abandono" value={percent(data.totals.abandonRate)} />
-      </section>
+      <div className="screen-grid">
+        <Card as="section" className="screen-section">
+          <h2>Cambio de precisión por constancia</h2>
+          <p className="screen-note">
+            Precisión de la última sesión menos la de la primera, en puntos porcentuales. Solo usuarios con 2 sesiones o más.
+          </p>
+          <DeltaBars groups={trained} value={(g) => g.avgAccuracyDelta} format={points} scale={0.3} />
+        </Card>
 
-      <section className="flow-card mb-5">
-        <h2 className="font-bold mb-1">Cambio de precisión por constancia</h2>
-        <p className="text-xs text-slate-600 dark:text-slate-300 mb-4">
-          Precisión de la última sesión menos la de la primera, en puntos porcentuales. Solo usuarios con 2 sesiones o más.
-        </p>
-        <DeltaBars groups={trained} value={(g) => g.avgAccuracyDelta} format={points} scale={0.3} />
-      </section>
+        <Card as="section" className="screen-section">
+          <h2>Cambio de nivel por constancia</h2>
+          <p className="screen-note">Nivel actual menos el nivel de la primera sesión, promediado por usuario y área.</p>
+          <DeltaBars groups={trained} value={(g) => g.avgLevelDelta} format={(v) => signed(v)} scale={3} />
+        </Card>
+      </div>
 
-      <section className="flow-card mb-5">
-        <h2 className="font-bold mb-1">Cambio de nivel por constancia</h2>
-        <p className="text-xs text-slate-600 dark:text-slate-300 mb-4">
-          Nivel actual menos el nivel de la primera sesión, promediado por usuario y área.
-        </p>
-        <DeltaBars groups={trained} value={(g) => g.avgLevelDelta} format={(v) => signed(v)} scale={3} />
-      </section>
-
-      <section className="flow-card mb-5">
-        <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 className="font-bold">Detalle por grupo</h2>
-          <button className="flow-link" onClick={() => downloadCsv(data, categories)}>Descargar CSV</button>
+      <Card as="section" className="screen-section">
+        <div className="admin-section-top">
+          <h2>Detalle por grupo</h2>
+          <Button variant="secondary" size="sm" icon={<Download aria-hidden="true" size={16} />} onClick={() => downloadCsv(data, categories)}>
+            Descargar CSV
+          </Button>
         </div>
         <div className="admin-table-wrap">
           <table className="admin-table">
@@ -102,11 +100,11 @@ export function AdminScreen() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-300 mt-3">* Menos de {SMALL_GROUP} usuarios: los promedios son poco representativos.</p>
-      </section>
+        <p className="screen-note">* Menos de {SMALL_GROUP} usuarios: los promedios son poco representativos.</p>
+      </Card>
 
-      <section className="flow-card mb-5">
-        <h2 className="font-bold mb-3">Cambio de nivel por área</h2>
+      <Card as="section" className="screen-section">
+        <h2>Cambio de nivel por área</h2>
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
@@ -128,24 +126,15 @@ export function AdminScreen() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-300 mt-3">Entre paréntesis, los usuarios del grupo que entrenaron esa área.</p>
-      </section>
+        <p className="screen-note">Entre paréntesis, los usuarios del grupo que entrenaron esa área.</p>
+      </Card>
 
-      <p className="text-xs text-slate-500">
+      {token && <AdminPushTest token={token} />}
+      <p className="account-footer">
         Generado {new Date(data.generatedAt).toLocaleString("es-AR")} · días contados en {data.timeZone}. Los valores describen
         el desempeño dentro de MentIA, no capacidades.
       </p>
-      {token && <AdminPushTest token={token} />}
     </Panel>
-  );
-}
-
-function Tile({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="flow-card admin-tile">
-      <p className="font-space text-2xl font-bold">{value}</p>
-      <p className="text-xs text-slate-600 dark:text-slate-300">{label}</p>
-    </div>
   );
 }
 
