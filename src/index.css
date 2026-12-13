@@ -5,6 +5,7 @@
 @import "./styles/home.css";
 @import "./styles/mascot.css";
 @import "./styles/access.css";
+@import "./styles/session.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
@@ -146,22 +147,6 @@ a:focus-visible {
 .status-badge.abandoned { background:#64748b12; color:#475569; }
 .dark .status-badge.completed { color:#6ee7b7; }
 .dark .status-badge.abandoned { color:#cbd5e1; }
-.session-screen { display:flex; flex-direction:column; flex:1; min-height:100%; }
-.session-header { position:sticky; top:0; z-index:20; padding:1rem 1.25rem; background:#faf8fff5; border-bottom:1px solid #e2e8f0; backdrop-filter:blur(16px); }
-.dark .session-header { background:#0f131cf5; border-color:#ffffff0d; }
-.session-icon { width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:14px; color:#475569; background:#64748b0a; border:1px solid #64748b15; cursor:pointer; flex-shrink:0; }
-.session-icon:hover { background:color-mix(in srgb, var(--brand) 8%, transparent); color:var(--accent); }
-.dark .session-icon { color:#cbd5e1; background:#ffffff06; border-color:#ffffff0d; }
-.session-timer { display:flex; align-items:center; gap:.35rem; border-radius:999px; background:color-mix(in srgb, var(--brand) 6%, transparent); color:var(--accent); padding:.35rem .65rem; font-variant-numeric:tabular-nums; }
-.dark .session-timer { color:var(--accent); }
-.session-progress { height:6px; overflow:hidden; border-radius:999px; background:#e2e8f0; }
-.dark .session-progress { background:#ffffff10; }
-.session-progress > div { height:100%; border-radius:inherit; background:var(--brand); transition:width .3s; }
-.session-content { padding:1.5rem 1rem 2rem; }
-.session-phase { display:flex; align-items:center; justify-content:center; gap:.5rem; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin-bottom:1.25rem; }
-.dark .session-phase { color:var(--accent); }
-.session-card { text-align:center; }
-.session-card h2 { font-size:1.25rem; }
 
 /* Theme tokens also cover open menus, metadata and system form controls. */
 [data-theme="dark"] { color-scheme:dark; }
@@ -191,7 +176,6 @@ a:focus-visible {
   --ink: var(--text-primary);
 }
 .flow-primary { background:var(--brand); color:var(--brand-ink); }
-.session-progress > div { background:var(--brand); }
 
 /* Full-height app: content scrolls between the header and navigation. */
 html, body, #root { width:100%; min-height:100%; margin:0; }
@@ -208,9 +192,6 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 .flow-card { min-width:0; }
 .dashboard-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
 .dashboard-grid > * { min-width:0; }
-.session-header { flex-shrink:0; }
-.session-content { width:100%; max-width:640px; margin-inline:auto; }
-.session-screen > [role="dialog"] { position:fixed; }
 .app-frame:has([role="dialog"]) { transform:translateZ(0); }
 [data-screen="resultado"] .flow-page { max-width:680px; margin-inline:auto; }
 .library-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
@@ -238,7 +219,6 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
   .app-frame .profile-page > section { margin:0; }
   .app-frame .profile-page > section:first-child { grid-column:1/-1; }
   .app-frame .profile-page > button { grid-column:1/-1; }
-  .app-frame .session-header { padding-inline:max(2rem,calc((100% - 640px)/2)); }
 }
 
 .flow-secondary { display:block; width:100%; min-height:48px; padding:.85rem 1rem; border:1px solid var(--accent); color:var(--accent); border-radius:999px; background:transparent; font-weight:700; cursor:pointer; }
@@ -300,27 +280,11 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 }
 
 /* Fichas de las actividades: la seleccionada tiene borde, halo y tilde para que se distinga de un vistazo. */
-.game-tile { position:relative; border:2px solid color-mix(in srgb,var(--brand) 30%,transparent); border-radius:1rem; transition:transform .12s ease, box-shadow .12s ease, background-color .12s ease, border-color .12s ease; }
-.game-tile:hover:not(:disabled) { background-color:color-mix(in srgb,var(--brand) 12%,transparent); }
-.game-tile:active:not(:disabled) { transform:scale(.94); }
-.game-tile[aria-pressed="true"] { border-color:var(--accent); background-color:color-mix(in srgb,var(--brand) 30%,transparent); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 55%,transparent); transform:scale(1.04); }
-.game-tile[aria-pressed="true"]::after { content:"✓"; position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:9999px; background:var(--brand); color:var(--brand-ink); font:700 13px/22px var(--family-body); text-align:center; box-shadow:0 1px 4px #0f172a40; }
-.game-tile:disabled:not([aria-pressed="true"]) { cursor:default; }
 
 /* N-back: cada símbolo entra con una animación y entre uno y otro hay un hueco vacío, así se nota el cambio
    aunque se repita el mismo símbolo. */
-.nback-stage { height:9rem; display:flex; align-items:center; justify-content:center; margin:1rem 0; border-radius:1.5rem; border:2px dashed color-mix(in srgb,var(--brand) 25%,transparent); }
-.nback-symbol { display:inline-block; font-size:4.5rem; line-height:1; color:var(--accent); animation:nback-in .22s ease-out; }
-@keyframes nback-in { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:scale(1); } }
-.nback-dots { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:.75rem; }
-.nback-dots > span { width:8px; height:8px; border-radius:9999px; background:color-mix(in srgb,var(--brand) 25%,transparent); }
-.nback-dots > span[data-state="done"] { background:var(--accent); }
-.nback-dots > span[data-state="current"] { background:var(--brand); transform:scale(1.4); }
-@media (prefers-reduced-motion: reduce) { .nback-symbol { animation:none; } .game-tile, .game-tile[aria-pressed="true"] { transition:none; transform:none; } }
 
 /* Progreso dentro del nivel. */
-.level-progress { height:6px; border-radius:9999px; background:color-mix(in srgb,var(--brand) 18%,transparent); overflow:hidden; }
-.level-progress > span { display:block; height:100%; border-radius:inherit; background:var(--accent); transition:width .4s ease; }
 
 /* Panel admin. */
 .admin-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.75rem; }
@@ -339,16 +303,3 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 .delta-value { text-align:right; font-variant-numeric:tabular-nums; }
 
 /* Fases y rondas dentro de un juego: el cambio tiene que notarse. */
-.phase-banner { position:relative; display:flex; flex-direction:column; align-items:center; gap:.4rem; margin-bottom:.75rem; padding:.55rem .9rem; border-radius:1rem; border:2px solid; font-size:.9rem; font-weight:800; text-align:center; animation:phase-pop .4s ease-out; }
-.phase-banner[data-tone="study"] { background:#f59e0b24; border-color:#f59e0b; color:#92400e; }
-.phase-banner[data-tone="answer"] { background:#10b98124; border-color:#10b981; color:#047857; }
-.dark .phase-banner[data-tone="study"] { color:#fcd34d; }
-.dark .phase-banner[data-tone="answer"] { color:#6ee7b7; }
-.phase-bar { display:block; width:100%; height:6px; border-radius:9999px; background:#f59e0b33; overflow:hidden; }
-.phase-bar > span { display:block; height:100%; background:#f59e0b; transition:width .1s linear; }
-.phase-stage { border-radius:1rem; animation:phase-flash .7s ease-out; }
-@keyframes phase-pop { 0% { opacity:0; transform:scale(.85); } 60% { opacity:1; transform:scale(1.06); } 100% { transform:scale(1); } }
-@keyframes phase-flash { 0% { background:color-mix(in srgb,var(--brand) 28%,transparent); } 100% { background:transparent; } }
-.encouragement { display:flex; gap:.6rem; align-items:flex-start; padding:.75rem .9rem; border-radius:1rem; border:1px solid color-mix(in srgb,var(--brand) 35%,transparent); background:color-mix(in srgb,var(--brand) 10%,transparent); font-size:.85rem; line-height:1.4; }
-.encouragement button { margin-left:auto; flex-shrink:0; font-weight:700; opacity:.7; }
-@media (prefers-reduced-motion: reduce) { .phase-banner, .phase-stage { animation:none; } .phase-bar > span { transition:none; } }

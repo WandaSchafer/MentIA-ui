@@ -48,15 +48,15 @@ export function OddOneOutGame({ item, paused, onDone }: GameProps) {
   return (
     <PhaseStage phase={round}>
       <RoundDots total={ROUNDS} current={round} label={`Ronda ${round + 1} de ${ROUNDS}`} />
-      <div className="flex items-center justify-between mb-3 text-sm">
+      <div className="flex items-center justify-between text-sm">
         <span>Ronda {round + 1} de {ROUNDS}</span>
-        <span className="font-semibold" aria-label="Tiempo restante">{Math.ceil(remaining / 1000)} s</span>
+        <span className="game-timer" aria-label="Tiempo restante">{Math.ceil(remaining / 1000)} s</span>
       </div>
-      <p className="mb-4 font-semibold">¿Cuál es distinto al resto? Tocalo.</p>
-      <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.ceil(Math.sqrt(count))}, minmax(0, 1fr))` }}>
+      <p className="game-prompt"><strong>¿Cuál es distinto al resto? Tocalo.</strong></p>
+      <div className="grid gap-3 mx-auto w-full max-w-sm" style={{ gridTemplateColumns: `repeat(${Math.ceil(Math.sqrt(count))}, minmax(0, 1fr))` }}>
         {Array.from({ length: count }, (_, i) => (
           <button key={`${round}-${i}`} aria-label={`Elemento ${i + 1}`} disabled={paused}
-            className="game-tile text-4xl leading-none py-4 text-ink"
+            className="game-tile text-4xl leading-none py-4 aspect-square"
             onClick={() => answer(i)}>{i === rounds[round] ? pair[1] : pair[0]}</button>
         ))}
       </div>

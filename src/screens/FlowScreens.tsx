@@ -6,6 +6,8 @@ import { categoryName, useJourney } from "../context/JourneyContext";
 import { mentiaApi, type SessionSummary } from "../services/api";
 import { useApiData } from "../hooks/useApiData";
 import { Mascot, type MascotGreeting } from "../mascot";
+import { ArrowRight } from "lucide-react";
+import { Button, Chip, Panel as UiPanel } from "../ui";
 export function Panel({
   title,
   children,
@@ -41,92 +43,70 @@ export function ResultsScreen() {
       </Panel>
     );
   const delta = result.comparison ? Math.round(result.comparison.accuracyDelta * 100) : null;
+  const assessmentResult = result.type === "INITIAL_ASSESSMENT";
+  const g = result.gamification;
   return (
-    <Panel
-      title={
-        result.type === "INITIAL_ASSESSMENT"
-          ? "Evaluación completada"
-          : "Resultado de sesión"
-      }
-    >
-      <section className="flow-card">
-        <Mascot className="result-mascot" width="8rem" greeting={resultReaction(result)} />
-        <div className="grid grid-cols-2 gap-4">
-          <Metric
-            label="Aciertos"
-            value={`${result.correctCount}/${result.itemsCompleted}`}
-          />
-          <Metric
-            label="Precisión"
-            value={`${Math.round(result.accuracy * 100)}%`}
-          />
-          <Metric
-            label="Tiempo"
-            value={`${Math.round(result.totalTimeMs / 1000)} s`}
-          />
-          {result.gamification && <Metric label="XP" value={`+${result.gamification.xpEarned}`} />}
-        </div>
-        {delta !== null && (
-          <p className="mt-4 text-sm">
+    <div className="result-page">
+      <UiPanel as="section" tone="highlight" className="result-hero" aria-labelledby="resultado-titulo">
+        <Mascot className="result-mascot" greeting={resultReaction(result)} />
+        <h1 id="resultado-titulo" className="ui-title" data-level="2">
+          {assessmentResult ? "Evaluación completada" : "Resultado de sesión"}
+        </h1>
+        {g?.leveledUp ? (
+          <p className="ui-subtitle">¡Subiste al nivel {g.level} de MentIA!</p>
+        ) : delta !== null ? (
+          <p className="ui-subtitle">
             Respecto de tu sesión anterior: {delta === 0 ? "misma precisión" : `${delta > 0 ? "+" : ""}${delta} puntos de precisión`}.
           </p>
+        ) : (
+          <p className="ui-subtitle">{assessmentResult ? "Ya tenemos tu punto de partida para armar tus sesiones." : "Buen trabajo. Tu nivel se ajusta con cada sesión."}</p>
         )}
-        {result.gamification?.leveledUp && (
-          <p className="mt-3 font-bold text-accent">¡Subiste al nivel {result.gamification.level} de MentIA!</p>
-        )}
-      </section>
+      </UiPanel>
+      {g?.leveledUp && delta !== null && (
+        <p className="text-secondary text-center text-sm">
+          Respecto de tu sesión anterior: {delta === 0 ? "misma precisión" : `${delta > 0 ? "+" : ""}${delta} puntos de precisión`}.
+        </p>
+      )}
+      <dl className="result-stats">
+        <div><dt>Aciertos</dt><dd>{`${result.correctCount}/${result.itemsCompleted}`}</dd></div>
+        <div><dt>Precisión</dt><dd>{`${Math.round(result.accuracy * 100)}%`}</dd></div>
+        <div><dt>Tiempo</dt><dd>{`${Math.round(result.totalTimeMs / 1000)} s`}</dd></div>
+        {g && <div><dt>XP</dt><dd data-tone="success">{`+${g.xpEarned}`}</dd></div>}
+      </dl>
       {result.categories.length > 0 && (
-        <section className="flow-card mt-4">
-          <h2 className="font-bold mb-3">{result.type === "INITIAL_ASSESSMENT" ? "Tu punto de partida por área" : "Por área"}</h2>
-          {result.categories.map((c) => {
-            const arrow = c.difficultyLevelAfter > c.difficultyLevelBefore ? "↑" : c.difficultyLevelAfter < c.difficultyLevelBefore ? "↓" : "→";
-            const name = categoryName(categories, c.category);
-            const change = result.type === "TRAINING"
-              ? progressChange(c.difficultyLevelBefore, c.difficultyLevelAfter, c.levelProgressBefore, c.levelProgressAfter)
-              : null;
-            return (
-              <div key={c.category} className="py-2 border-b border-slate-300/20 text-sm">
-                <div className="flex justify-between">
-                  <span>{name}</span>
-                  <span>{Math.round(c.accuracy * 100)}% · nivel {c.difficultyLevelBefore} {arrow} {c.difficultyLevelAfter}</span>
-                </div>
-                {c.levelProgressAfter != null && (
-                  <div className="mt-2">
-                    <LevelProgress value={c.levelProgressAfter} label={`Progreso en el nivel de ${name}`} />
-                    {change && <p className="text-xs mt-1 text-slate-600 dark:text-slate-300">{change}</p>}
+        <UiPanel as="section" aria-labelledby="resultado-areas">
+          <h2 id="resultado-areas" className="font-semibold mb-1">{assessmentResult ? "Tu punto de partida por área" : "Por área"}</h2>
+          <div className="result-areas">
+            {result.categories.map((c) => {
+              const arrow = c.difficultyLevelAfter > c.difficultyLevelBefore ? "↑" : c.difficultyLevelAfter < c.difficultyLevelBefore ? "↓" : "→";
+              const name = categoryName(categories, c.category);
+              const change = result.type === "TRAINING"
+                ? progressChange(c.difficultyLevelBefore, c.difficultyLevelAfter, c.levelProgressBefore, c.levelProgressAfter)
+                : null;
+              return (
+                <div key={c.category} className="result-area">
+                  <div className="result-area-row">
+                    <span className="font-semibold">{name}</span>
+                    <span>{Math.round(c.accuracy * 100)}% · nivel {c.difficultyLevelBefore} {arrow} {c.difficultyLevelAfter}</span>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </section>
+                  {c.levelProgressAfter != null && <LevelProgress value={c.levelProgressAfter} label={`Progreso en el nivel de ${name}`} />}
+                  {change && <p>{change}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </UiPanel>
       )}
-      {!!result.gamification?.unlockedAchievements.length && (
-        <section className="flow-card mt-4">
-          <h2 className="font-bold mb-2">Logros desbloqueados</h2>
-          {result.gamification.unlockedAchievements.map((a) => <p key={a.code}>★ {a.name}</p>)}
-        </section>
+      {!!g?.unlockedAchievements.length && (
+        <UiPanel as="section" aria-labelledby="resultado-logros">
+          <h2 id="resultado-logros" className="font-semibold mb-3">Logros desbloqueados</h2>
+          <div className="result-achievements">
+            {g.unlockedAchievements.map((a) => <Chip key={a.code} tone="success">★ {a.name}</Chip>)}
+          </div>
+        </UiPanel>
       )}
-      <button
-        className="flow-primary mt-5"
-        onClick={() => setCurrentTab("inicio")}
-      >
-        Continuar
-      </button>
-      <button
-        className="flow-link mt-4"
-        onClick={() => setCurrentTab("historial")}
-      >
-        Ver historial
-      </button>
-    </Panel>
-  );
-}
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <strong className="font-space text-2xl block">{value}</strong>
-      <span className="text-sm">{label}</span>
+      <Button block trailing={<ArrowRight />} onClick={() => setCurrentTab("inicio")}>Continuar</Button>
+      <Button variant="ghost" className="self-center" onClick={() => setCurrentTab("historial")}>Ver historial</Button>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { Button } from "../ui";
 import { GameProps, num, pickAvoiding, seededRandom, strings, TICK_MS, useCountdown } from "./common";
 
 const GAP_MS = 350;
@@ -76,8 +77,8 @@ export function NBackGame({ item, paused, onDone }: GameProps) {
   // Al final de cada estímulo la pantalla queda vacía un momento: así se nota el cambio aunque se repita el símbolo.
   const visible = remaining > Math.min(GAP_MS, stimulusMs / 4);
   return (
-    <>
-      <p className="mb-2 text-sm font-semibold">{nBackQuestion(n)}</p>
+    <div className="phase-stage">
+      <p className="game-prompt"><strong>{nBackQuestion(n)}</strong></p>
       <div className="nback-dots" aria-label={`Símbolo ${index + 1} de ${trials}`}>
         {Array.from({ length: trials }, (_, i) => (
           <span key={i} data-state={i < index ? "done" : i === index ? "current" : "next"} />
@@ -87,13 +88,13 @@ export function NBackGame({ item, paused, onDone }: GameProps) {
         {visible && <span key={index} className="nback-symbol" aria-label="Elemento actual">{stream[index]}</span>}
       </div>
       {index < n ? (
-        <p className="text-sm text-center mb-3">Memorizá {n === 1 ? "este símbolo" : `los primeros ${n} símbolos`}: todavía no hay con qué comparar.</p>
+        <p className="game-prompt">Memorizá {n === 1 ? "este símbolo" : `los primeros ${n} símbolos`}: todavía no hay con qué comparar.</p>
       ) : (
-        <p className="text-sm text-center mb-3">Si es igual, tocá «Coincide». Si no, esperá el siguiente.</p>
+        <p className="game-prompt">Si es igual, tocá «Coincide». Si no, esperá el siguiente.</p>
       )}
-      <button className={`flow-primary ${flash ? "opacity-70" : ""}`} disabled={paused || index < n || flash} onClick={press}>
+      <Button block disabled={paused || index < n || flash} onClick={press}>
         {flash ? "Marcado ✓" : "Coincide"}
-      </button>
-    </>
+      </Button>
+    </div>
   );
 }

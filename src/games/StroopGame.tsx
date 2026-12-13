@@ -53,12 +53,12 @@ export function StroopGame({ item, paused, onDone }: GameProps) {
   return (
     <PhaseStage phase={trial}>
       <RoundDots total={trials} current={trial} label={`Ensayo ${trial + 1} de ${trials}`} />
-      <p className="mb-3 text-sm">{trial + 1} de {trials} · ¿De qué color está pintada la palabra?</p>
-      <p className="text-5xl font-bold text-center py-8 uppercase" style={{ color: colors[current.ink].hex }}
-        aria-label={`Palabra ${colors[current.word].name}`}>{colors[current.word].name}</p>
+      <p className="game-prompt">{trial + 1} de {trials} · <strong>¿De qué color está pintada la palabra?</strong></p>
+      <div className="game-word-stage"><p className="game-word" style={{ color: colors[current.ink].hex }}
+        aria-label={`Palabra ${colors[current.word].name}`}>{colors[current.word].name}</p></div>
       <div className="grid grid-cols-2 gap-2">
         {colors.map((c, i) => (
-          <button key={c.name} disabled={paused} className="rounded-2xl border border-brand/30 py-3 font-bold"
+          <button key={c.name} disabled={paused} className="game-choice"
             onClick={() => answer(i)}>{c.name}</button>
         ))}
       </div>

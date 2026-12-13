@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Button } from "../ui";
 import { GameProps, num, seededRandom, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
 
@@ -7,7 +8,7 @@ export function GridGame({ item, paused, onDone }: GameProps) {
   const size = Math.max(2, num(item.params.gridSize, 3));
   const count = Math.min(num(item.params.cellsToRemember, 3), size * size - 1);
   const exposure = num(item.params.exposureMs, 2000);
-  const color = typeof item.content.highlightColor === "string" ? item.content.highlightColor : "#22d3ee";
+  const color = typeof item.content.highlightColor === "string" ? item.content.highlightColor : undefined;
   const radius = item.content.cellShape === "circle" ? "9999px" : item.content.cellShape === "rounded" ? "12px" : "4px";
   const targets = useMemo(() => {
     const random = seededRandom(item.seed);
@@ -35,10 +36,10 @@ export function GridGame({ item, paused, onDone }: GameProps) {
       {answering
         ? <PhaseBanner tone="answer" label="Tu turno" />
         : <PhaseBanner tone="study" label="Memorizá" remainingMs={remaining} totalMs={exposure} />}
-      <p className="mb-3 text-sm">
+      <p className="game-prompt">
         {answering ? `Tocá las ${count} casillas que se encendieron (${marked.length} de ${count}).` : "Mirá bien qué casillas se encienden."}
       </p>
-      <div className="grid gap-2 mb-5 mx-auto max-w-xs" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+      <div className="grid gap-2 mx-auto w-full max-w-xs" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
         aria-label={answering ? "Cuadrícula para responder" : "Cuadrícula para memorizar"}>
         {Array.from({ length: size * size }, (_, i) => {
           const lit = answering ? marked.includes(i) : targets.includes(i);
@@ -46,12 +47,13 @@ export function GridGame({ item, paused, onDone }: GameProps) {
             <button key={i} aria-label={`Casilla ${i + 1}`} aria-pressed={answering ? lit : undefined}
               disabled={!answering || paused || (!lit && marked.length >= count)}
               className="game-tile aspect-square"
-              style={{ borderRadius: radius, background: lit ? color : "transparent" }}
+              data-lit={(!answering && lit) || undefined}
+              style={{ borderRadius: radius, ...(color ? { "--lit": color } : {}) } as React.CSSProperties}
               onClick={() => setMarked((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))} />
           );
         })}
       </div>
-      {answering && <button className="flow-primary" disabled={marked.length !== count || paused} onClick={confirm}>Confirmar</button>}
+      {answering && <Button block disabled={marked.length !== count || paused} onClick={confirm}>Confirmar</Button>}
     </PhaseStage>
   );
 }
