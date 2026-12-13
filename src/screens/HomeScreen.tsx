@@ -6,6 +6,7 @@ import { EncouragementNote } from "../components/EncouragementNote";
 import { ReminderCard } from "../components/ReminderCard";
 import { useApiData } from "../hooks/useApiData";
 import { mentiaApi, type SessionSummary } from "../services/api";
+import { Mascot } from "../mascot";
 import { ActionRow, Button, Chip, Panel, ProgressBar, ProgressRing, Stat } from "../ui";
 
 const dayLetters = ["D", "L", "M", "X", "J", "V", "S"];
@@ -58,8 +59,11 @@ export const HomeScreen: React.FC = () => {
   return (
     <div className="home-page">
       <header className="home-greeting">
-        <h1 className="ui-title" data-level="2">Hola, {userStats.username}</h1>
-        <p className="ui-subtitle">{goalReached ? "Cumpliste la meta de hoy. ¡Bien ahí!" : "¿Entrenamos un rato hoy?"}</p>
+        <div className="home-greeting-text">
+          <h1 className="ui-title" data-level="2">Hola, {userStats.username}</h1>
+          <p className="ui-subtitle">{goalReached ? "Cumpliste la meta de hoy. ¡Bien ahí!" : "¿Entrenamos un rato hoy?"}</p>
+        </div>
+        <Mascot className="home-mascot" greeting={goalReached ? "feliz" : "saludar"} />
       </header>
 
       <div className="home-grid">

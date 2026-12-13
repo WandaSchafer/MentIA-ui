@@ -6,6 +6,7 @@ import { useApp } from "../context/AppContext";
 import { categoryName, useJourney } from "../context/JourneyContext";
 import { ApiError, mentiaApi, type AgeRange, type SessionSummary } from "../services/api";
 import { useApiData } from "../hooks/useApiData";
+import { Mascot, type MascotGreeting } from "../mascot";
 export function Panel({
   title,
   children,
@@ -339,6 +340,17 @@ export function TrainingScreen() {
     </Panel>
   );
 }
+/**
+ * Cómo reacciona la mascota al terminar: festeja si subiste de nivel, desbloqueaste un logro
+ * o acertaste 6 de cada 10; si no, saluda. Nunca se pone triste en el resultado.
+ */
+export function resultReaction(result: {
+  accuracy: number;
+  gamification?: { leveledUp: boolean; unlockedAchievements: unknown[] } | null;
+}): MascotGreeting {
+  const g = result.gamification;
+  return g?.leveledUp || (g?.unlockedAchievements.length ?? 0) > 0 || result.accuracy >= 0.6 ? "feliz" : "saludar";
+}
 export function ResultsScreen() {
   const { result, categories } = useJourney();
   const { setCurrentTab } = useApp();
@@ -358,6 +370,7 @@ export function ResultsScreen() {
       }
     >
       <section className="flow-card">
+        <Mascot className="result-mascot" width="8rem" greeting={resultReaction(result)} />
         <div className="grid grid-cols-2 gap-4">
           <Metric
             label="Aciertos"

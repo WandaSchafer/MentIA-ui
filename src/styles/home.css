@@ -1,6 +1,10 @@
 /* Inicio: saludo, meta del día en tarjeta cobalto, racha y nivel, áreas y semana. */
 .home-page { display: flex; flex-direction: column; gap: 1.25rem; max-width: 1200px; margin-inline: auto; }
-.home-page .home-greeting { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.home-page .home-greeting { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.home-greeting-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; min-width: 0; }
+.home-mascot { --minti-ancho: 6.5rem; flex: none; inline-size: 6.5rem; margin: -0.75rem 0 -0.5rem; }
+@container app-content (min-width: 560px) { .home-mascot { --minti-ancho: 8.5rem; inline-size: 8.5rem; } }
+@container app-content (min-width: 900px) { .home-mascot { --minti-ancho: 10rem; inline-size: 10rem; margin-inline-end: 1rem; } }
 .home-greeting h1 { overflow-wrap: anywhere; }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .home-column { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
