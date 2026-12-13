@@ -56,7 +56,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, tok
 // ---- Tipos del contrato ----
 
 export type AgeRange = "18-24" | "25-30" | "31-40" | "41+";
-export type Role = "USER" | "ADMIN";
+export type Role = "USER" | "ADMIN" | "SUPERVISOR" | "SUPERVISED";
 export type SessionType = "INITIAL_ASSESSMENT" | "TRAINING";
 export type SessionStatus = "GENERATED" | "IN_PROGRESS" | "COMPLETED" | "ABANDONED";
 export type ExerciseType =

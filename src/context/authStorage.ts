@@ -13,13 +13,15 @@ export interface StoredAuth {
 }
 
 const AUTH = "mentia_auth_v1";
+/** Perfiles que puede traer el token (E2-02). Un valor desconocido descarta el acceso guardado. */
+const ROLES: readonly string[] = ["USER", "ADMIN", "SUPERVISOR", "SUPERVISED"];
 const DONE = "mentia_done_items_v1:";
 
 export function loadAuth(): StoredAuth | null {
   try {
     const value = JSON.parse(localStorage.getItem(AUTH) || sessionStorage.getItem(AUTH) || "null");
     if (!value || typeof value.token !== "string" || typeof value.username !== "string"
-      || (value.role !== "USER" && value.role !== "ADMIN")) return null;
+      || !ROLES.includes(value.role)) return null;
     // Migra una sesión anterior que todavía esté abierta en esta pestaña.
     saveAuth(value);
     return value;

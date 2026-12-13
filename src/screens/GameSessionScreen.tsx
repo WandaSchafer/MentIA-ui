@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Brain, CheckCircle2, Hourglass, Pause, Play, X } from "lucide-react";
 import { categoryName, useJourney } from "../context/JourneyContext";
 import { useApp } from "../context/AppContext";
@@ -8,6 +8,10 @@ import { EncouragementNote } from "../components/EncouragementNote";
 import { ExerciseTutorial } from "../components/ExerciseTutorial";
 import { Mascot } from "../mascot";
 import { Button, IconButton, Panel, ProgressBar } from "../ui";
+import { useGuidedExplanations } from "../hooks/useGuidedExplanations";
+
+/** Segundos de cuenta regresiva antes de empezar, en el modo paso a paso. */
+const READY_SECONDS = 5;
 
 /**
  * Ejecuta una sesión del servidor: muestra cada ítem con su mecánica, registra el intento y al final la cierra.
@@ -21,7 +25,11 @@ export const GameSessionScreen: React.FC = () => {
   const item = pending[0];
   const total = session?.items.length ?? 0;
   const done = total - pending.length;
-  const [phase, setPhase] = useState<"intro" | "play" | "saving" | "feedback">("intro");
+  const { guided } = useGuidedExplanations();
+  const [phase, setPhase] = useState<"intro" | "ready" | "play" | "saving" | "feedback">("intro");
+  const [seenAll, setSeenAll] = useState(false);
+  const [countdown, setCountdown] = useState(READY_SECONDS);
+  const onSeenAll = useCallback(() => setSeenAll(true), []);
   const [last, setLast] = useState<GameOutcome | null>(null);
   const [paused, setPaused] = useState(false);
   const [exit, setExit] = useState(false);
@@ -32,6 +40,26 @@ export const GameSessionScreen: React.FC = () => {
     window.addEventListener("mentia:leave-session", requestExit);
     return () => window.removeEventListener("mentia:leave-session", requestExit);
   }, []);
+
+  const hidden = paused || exit;
+
+  // Paso a paso: antes de cada actividad hay unos segundos para prepararse. Se detiene con la pausa.
+  useEffect(() => {
+    if (phase !== "ready" || hidden) return;
+    if (countdown <= 0) { setPhase("play"); return; }
+    const timer = window.setTimeout(() => setCountdown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [phase, countdown, hidden]);
+
+  function start() {
+    if (guided) { setCountdown(READY_SECONDS); setPhase("ready"); }
+    else setPhase("play");
+  }
+
+  function nextActivity() {
+    setSeenAll(false);
+    setPhase("intro");
+  }
 
   if (!session)
     return (
@@ -62,11 +90,10 @@ export const GameSessionScreen: React.FC = () => {
 
   // `item` ya avanzó al siguiente pendiente cuando el intento se guardó; el feedback es del anterior.
   const finished = !item && phase !== "saving";
-  const hidden = paused || exit;
-  const phaseLabel = { intro: "Instrucciones", play: "En juego", saving: "Guardando", feedback: "Resultado de la actividad" }[phase];
-  const PhaseIcon = phase === "feedback" ? CheckCircle2 : phase === "play" ? Play : phase === "saving" ? Hourglass : Brain;
+  const phaseLabel = { intro: "Instrucciones", ready: "Preparate", play: "En juego", saving: "Guardando", feedback: "Resultado de la actividad" }[phase];
+  const PhaseIcon = phase === "feedback" ? CheckCircle2 : phase === "play" ? Play : phase === "saving" || phase === "ready" ? Hourglass : Brain;
   return (
-    <div className="session-screen">
+    <div className="session-screen" data-guided={guided || undefined}>
       <header className="session-header" aria-label="Controles del ejercicio">
         <div className="session-header-row">
           <IconButton size="sm" label="Salir" icon={<X />} onClick={() => setExit(true)} />
@@ -92,17 +119,29 @@ export const GameSessionScreen: React.FC = () => {
             <>
               <Mascot className="session-mascot" greeting={done === 0 ? "saludar" : "ninguna"} />
               <h2>{exerciseNames[item.exerciseType]}</h2>
-              <ExerciseTutorial key={item.sessionItemId} item={item} paused={hidden} />
+              <ExerciseTutorial key={item.sessionItemId} item={item} paused={hidden} guided={guided} onSeenAll={onSeenAll} />
               {item.instructions && (
-                <details className="session-details">
+                <details className="session-details" open={guided || undefined}>
                   <summary>Ver consigna de la actividad</summary>
                   <p>{item.instructions}</p>
                 </details>
               )}
               {levelHint(item) && <p className="session-hint">{levelHint(item)}</p>}
               <EncouragementNote seed={done} />
-              <Button block trailing={<ArrowRight />} onClick={() => setPhase("play")}>Comenzar actividad</Button>
+              {guided && !seenAll ? (
+                <p className="session-guided-hint">Mirá el ejemplo hasta el último paso con «Siguiente». Después vas a poder empezar.</p>
+              ) : (
+                <Button block trailing={<ArrowRight />} onClick={start}>Comenzar actividad</Button>
+              )}
             </>
+          )}
+          {phase === "ready" && item && (
+            <div className="session-ready" aria-live="polite">
+              <p>La actividad empieza en</p>
+              <strong aria-label={`${countdown} segundos`}>{Math.max(countdown, 0)}</strong>
+              <p>Tomate un momento. No hay apuro: si necesitás, podés pausar arriba.</p>
+              <Button variant="secondary" onClick={() => setPhase("play")}>Empezar ahora</Button>
+            </div>
           )}
           {phase === "play" && item && <Game key={item.sessionItemId} item={item} paused={hidden} onDone={onDone} />}
           {phase === "saving" && <p aria-live="polite">Guardando tu resultado…</p>}
@@ -125,7 +164,7 @@ export const GameSessionScreen: React.FC = () => {
               ) : finished ? (
                 <Button block trailing={<ArrowRight />} disabled={busy} onClick={finish}>Ver resultados</Button>
               ) : (
-                <Button block trailing={<ArrowRight />} onClick={() => setPhase("intro")}>Siguiente actividad</Button>
+                <Button block trailing={<ArrowRight />} onClick={nextActivity}>Siguiente actividad</Button>
               )}
             </div>
           )}
