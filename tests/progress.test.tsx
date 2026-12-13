@@ -37,14 +37,12 @@ it("cambia la consulta y oculta los puntos anteriores durante la carga y si fall
     .mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
   render(<ProgressScreen />);
   await screen.findByRole("region", { name: "Gráfico de Memoria" });
-  fireEvent.click(screen.getByRole("combobox"));
-  fireEvent.click(screen.getByRole("option", { name: "Mes" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Mes" }));
   expect(progress).toHaveBeenLastCalledWith("token", "month", "2026-06-01", "2026-11-20");
   expect(screen.queryByRole("region", { name: "Gráfico de Memoria" })).not.toBeInTheDocument();
   await act(async () => finish([{ category: "Memoria", points: [{ periodStart: "2026-11-01", accuracy: .9, avgDifficultyLevel: 3, sessions: 4 }] }]));
   expect(screen.getByText(/noviembre de 2026: 90%/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("combobox"));
-  fireEvent.click(screen.getByRole("option", { name: "Semana" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Semana" }));
   await act(async () => fail(new Error("falló")));
   expect(screen.getByRole("alert")).toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "Gráfico de Memoria" })).not.toBeInTheDocument();

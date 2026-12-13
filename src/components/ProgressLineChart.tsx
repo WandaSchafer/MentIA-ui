@@ -54,14 +54,14 @@ export function ProgressLineChart({ points, name, granularity, from, to, metric 
     : `${index > 0 && coordinates[index - 1].y !== null ? "L" : "M"}${point.x},${point.y}`).join(" ");
   return (
     <>
-      <p className="text-xs mb-2">{title}{difficulty ? " · nivel de los ejercicios realizados" : " · promedio de aciertos en los ejercicios"}</p>
+      <p className="text-xs text-secondary">{title}{difficulty ? " · nivel de los ejercicios realizados" : " · promedio de aciertos en los ejercicios"}</p>
       <div ref={container} className="w-full min-w-0 overflow-hidden rounded-xl" role="region" aria-label={`Gráfico de ${name}`}>
-        <svg viewBox={`0 0 ${width} 230`} width="100%" height="230" className="block w-full text-accent" role="img"
+        <svg viewBox={`0 0 ${width} 230`} width="100%" height="230" className="block w-full text-progress" role="img"
           aria-label={`${title} en ${name}. Valores disponibles debajo del gráfico.`}>
           {[0, 1, 2, 3, 4].map((tick) => (
             <g key={tick}>
-              <line x1="45" x2={width - 30} y1={175 - tick * 35} y2={175 - tick * 35} stroke="currentColor" opacity="0.15" />
-              <text x="36" y={179 - tick * 35} textAnchor="end" fill="currentColor" fontSize="11">{formatValue(tick * maximum / 4)}</text>
+              <line x1="45" x2={width - 30} y1={175 - tick * 35} y2={175 - tick * 35} stroke="var(--text-secondary)" opacity="0.25" />
+              <text x="36" y={179 - tick * 35} textAnchor="end" fill="var(--text-secondary)" fontSize="11">{formatValue(tick * maximum / 4)}</text>
             </g>
           ))}
           <path d={path} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
@@ -71,16 +71,16 @@ export function ProgressLineChart({ points, name, granularity, from, to, metric 
                 <circle cx={x} cy={y!} r="5" fill="currentColor" tabIndex={0}>
                   <title>{periodLabel(date, granularity)} · {Math.round(point.accuracy * 100)}% de precisión · dificultad promedio {point.avgDifficultyLevel.toFixed(1)} · {point.sessions} sesiones</title>
                 </circle>
-                {(granularity !== "week" || labelIndexes.has(index)) && <text x={x} y={y! - 12} textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="bold">{formatValue(value(point))}</text>}
+                {(granularity !== "week" || labelIndexes.has(index)) && <text x={x} y={y! - 12} textAnchor="middle" fill="var(--text-primary)" fontSize="12" fontWeight="bold">{formatValue(value(point))}</text>}
               </>}
-              {(granularity === "month" || labelIndexes.has(index)) && <text x={x} y="202" textAnchor="middle" fill="currentColor" fontSize="10">
+              {(granularity === "month" || labelIndexes.has(index)) && <text x={x} y="202" textAnchor="middle" fill="var(--text-secondary)" fontSize="10">
                 {granularity === "week" ? `S${isoWeek(date).week}` : periodDate(date).toLocaleDateString("es-AR", granularity === "month" ? { month: "short", year: "numeric", timeZone: "UTC" } : { day: "numeric", month: "short", timeZone: "UTC" })}
               </text>}
             </g>
           ))}
         </svg>
       </div>
-      {points.length === 1 && <p className="text-xs mt-1">Hay un período con actividad. Al entrenar en otra fecha podrás comparar los puntos.</p>}
+      {points.length === 1 && <p className="text-xs text-secondary">Hay un período con actividad. Al entrenar en otra fecha podrás comparar los puntos.</p>}
     </>
   );
 }

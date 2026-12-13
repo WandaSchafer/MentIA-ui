@@ -1,0 +1,138 @@
+/*
+ * Pantallas internas: Progreso (evolución, historial, logros), Perfil y Juegos.
+ * También da los colores nuevos a las clases viejas flow-* que todavía usan los paneles de admin,
+ * la tarjeta de instalar la app y la de recordatorios.
+ */
+@layer components {
+  .screen-page {
+    display: flex; flex-direction: column; gap: 1.25rem;
+    width: 100%; max-width: 1100px; margin-inline: auto;
+    padding: 1.25rem 1rem 2rem;
+  }
+  .screen-header { display: flex; flex-direction: column; gap: 0.4rem; }
+  .screen-header .ui-title { overflow-wrap: anywhere; }
+  .screen-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .screen-section { display: flex; flex-direction: column; gap: 1rem; }
+  .screen-section > h2 { font-weight: 600; font-size: 1.1rem; }
+  .screen-note { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+  /* Clases viejas (admin, instalar app, recordatorios) con los roles nuevos. */
+  .flow-page { padding: 1.25rem 1rem 2rem; position: relative; flex: 1; width: 100%; max-width: 1100px; margin-inline: auto; }
+  .flow-page > h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); font-weight: 700; letter-spacing: var(--tracking-display); margin-bottom: 1rem; overflow-wrap: anywhere; }
+  .flow-card {
+    padding: 1.25rem; border-radius: var(--size-radius-card); min-width: 0;
+    background: var(--surface-glass); border: 1px solid var(--border-glass);
+    -webkit-backdrop-filter: blur(var(--blur-glass)); backdrop-filter: blur(var(--blur-glass));
+  }
+  .flow-page input:not([type="checkbox"]):not([type="radio"]), .flow-page select, .flow-card input:not([type="checkbox"]):not([type="radio"]) {
+    display: block; width: 100%; min-height: 48px; margin-top: 0.5rem; padding: 0.75rem 1rem;
+    border-radius: var(--size-radius-cell); border: 1px solid var(--border-glass);
+    background: var(--surface-sunken); color: var(--text-primary); font: inherit;
+  }
+  .flow-page input[type="checkbox"], .flow-card input[type="checkbox"] { accent-color: var(--action); width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+  .flow-primary, .flow-secondary {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    width: 100%; min-height: 52px; padding: 0.85rem 1.25rem; border-radius: var(--size-radius-pill);
+    font-weight: 600; cursor: pointer; transition: background-color 0.15s ease;
+  }
+  .flow-primary { background: var(--action); color: var(--text-on-action); border: 0; }
+  .flow-primary:hover:not(:disabled) { background: var(--action-hover); }
+  .flow-secondary { background: var(--surface-glass-strong); color: var(--text-primary); border: 1px solid var(--border-glass); }
+  .flow-secondary:hover:not(:disabled) { border-color: var(--action-text); }
+  .flow-link { color: var(--action-text); font-weight: 600; cursor: pointer; background: none; border: 0; }
+
+  /* ---------- Progreso ---------- */
+  .progress-level { display: flex; flex-direction: column; gap: 1.1rem; }
+  .progress-level-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+  .progress-level .ui-progress { background: color-mix(in srgb, #ffffff 22%, transparent); }
+  .progress-level .ui-progress > span { background: #ffffff; }
+  .progress-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, #ffffff 25%, transparent); }
+  .progress-stats > div { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  .progress-stats strong { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .progress-stats span { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.3; }
+  .area-row { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border-glass); }
+  .area-row:last-of-type { border-bottom: 0; }
+  .area-row-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .area-row-top > span:first-child { font-weight: 600; }
+  .evolution-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .evolution-period { display: flex; align-items: center; gap: 0.5rem; }
+  .evolution-period strong { font-size: 0.95rem; min-width: 0; }
+  .evolution-chart { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass); }
+  .evolution-chart h3 { font-weight: 600; }
+  .evolution-chart details summary { cursor: pointer; font-weight: 600; color: var(--action-text); padding: 0.25rem 0; }
+  .evolution-chart details ul { margin-top: 0.4rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.875rem; color: var(--text-secondary); }
+
+  /* ---------- Historial ---------- */
+  .history-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .history-item {
+    display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 76px;
+    padding: 0.9rem 1rem; border-radius: var(--size-radius-card); text-align: left;
+    background: var(--surface-glass); border: 1px solid var(--border-glass); color: var(--text-primary);
+  }
+  button.history-item { cursor: pointer; transition: border-color 0.15s ease; }
+  button.history-item:hover { border-color: var(--action-text); }
+  button.history-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .history-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-glass-strong); color: var(--text-secondary); }
+  .history-icon[data-tone="done"] { background: color-mix(in srgb, var(--success) 22%, transparent); color: var(--success-text); }
+  .history-icon svg { width: 22px; height: 22px; }
+  .history-text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; flex: 1; }
+  .history-text strong { font-weight: 600; }
+  .history-text span { font-size: 0.85rem; color: var(--text-secondary); }
+  .history-end { display: flex; align-items: center; gap: 0.4rem; flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .history-end svg { width: 18px; height: 18px; color: var(--action-text); }
+
+  /* ---------- Logros ---------- */
+  .achievement-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .achievement { display: flex; align-items: flex-start; gap: 0.9rem; padding: 1rem; border-radius: var(--size-radius-card); background: var(--surface-glass); border: 1px solid var(--border-glass); }
+  .achievement-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-glass-strong); color: var(--text-secondary); }
+  .achievement[data-unlocked] .achievement-icon { background: var(--success); color: #0b2a1f; }
+  .achievement-icon svg { width: 24px; height: 24px; }
+  .achievement-text { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+  .achievement-text strong { font-weight: 600; }
+  .achievement-text p { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.4; }
+  .achievement-text > span { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+  .achievement[data-unlocked] .achievement-text > span { color: var(--success-text); }
+  .achievement:not([data-unlocked]) strong { color: var(--text-secondary); }
+
+  /* ---------- Juegos (áreas) ---------- */
+  .library-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .library-card { display: flex; flex-direction: column; gap: 0.9rem; }
+  .library-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .library-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--action); color: var(--text-on-action); }
+  .library-icon svg { width: 24px; height: 24px; }
+  .library-card h2 { font-weight: 700; font-size: 1.2rem; }
+  .library-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.45; }
+  .library-card > :last-child { margin-top: auto; }
+
+  /* ---------- Perfil ---------- */
+  .account-identity { display: flex; align-items: center; gap: 1rem; }
+  .account-avatar { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; background: #ffffff; color: var(--palette-cobalt, #2b66e0); font-size: 1.6rem; font-weight: 700; }
+  .account-identity > div { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+  .account-identity h2 { font-weight: 700; font-size: 1.35rem; overflow-wrap: anywhere; }
+  .account-identity p { color: var(--text-secondary); font-size: 0.9rem; overflow-wrap: anywhere; }
+  .account-rows { display: flex; flex-direction: column; gap: 0.6rem; }
+  .account-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: var(--size-radius-cell); background: var(--surface-sunken); }
+  .account-row > span:first-child { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; min-width: 0; }
+  .account-row svg { width: 20px; height: 20px; color: var(--action-text); flex: none; }
+  .account-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .account-code { font-weight: 700; font-size: 1.2rem; letter-spacing: 0.04em; overflow-wrap: anywhere; padding: 0.9rem 1rem; border-radius: var(--size-radius-cell); background: var(--surface-sunken); }
+  .account-logout { color: var(--danger); }
+  .account-footer { text-align: center; font-size: 0.8rem; color: var(--text-secondary); }
+  .account-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .account-head > div { display: flex; flex-direction: column; gap: 0.25rem; }
+  .account-head h2 { font-weight: 600; font-size: 1.1rem; }
+  .account-head p { font-size: 0.875rem; color: var(--text-secondary); }
+
+  @container app-content (min-width: 560px) {
+    .screen-page, .flow-page { padding-inline: 1.5rem; }
+  }
+  @container app-content (min-width: 768px) {
+    .screen-page, .flow-page { padding: 1.75rem 2rem 2.5rem; }
+    .history-list, .achievement-list, .library-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container app-content (min-width: 1000px) {
+    .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .screen-grid > [data-wide] { grid-column: 1 / -1; }
+    .library-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+}
