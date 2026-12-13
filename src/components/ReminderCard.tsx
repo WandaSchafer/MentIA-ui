@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Bell, BellOff, X } from "lucide-react";
 import { useReminder } from "../hooks/useReminder";
+import { IconButton } from "../ui";
 
 const DISMISS_KEY = "mentia.reminder-prompt.dismissed";
 
@@ -38,7 +39,7 @@ export function ReminderCard({ variant = "settings", className = "" }: { variant
         <span aria-hidden="true" className="mt-0.5 text-accent">{reminder.on ? <Bell size={20} /> : <BellOff size={20} />}</span>
         <div className="flex-1 min-w-0">
           <h3 className="font-space font-bold mb-1">Recordatorio de entrenamiento</h3>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
+          <p className="text-sm text-secondary mb-3">
             {reminder.on
               ? "Te avisamos a las 19:00 (hora de Argentina) si todavía no entrenaste ese día: para mantener tu racha o animarte a empezar. Un aviso por dispositivo al día como máximo."
               : "¿Querés un recordatorio para empezar o seguir entrenando? Te avisamos a las 19:00 (hora de Argentina) si todavía no entrenaste ese día. Un aviso por dispositivo al día como máximo, y lo apagás cuando quieras."}
@@ -46,7 +47,7 @@ export function ReminderCard({ variant = "settings", className = "" }: { variant
           {reminder.blocked && (
             <p className="text-sm mb-3">Bloqueaste las notificaciones en este navegador. Para activarlas, permitilas desde los ajustes del sitio.</p>
           )}
-          {reminder.error && <p role="alert" className="text-rose-600 dark:text-rose-300 text-sm mb-3">{reminder.error}</p>}
+          {reminder.error && <p role="alert" className="text-danger text-sm mb-3">{reminder.error}</p>}
           {reminder.message && <p role="status" className="text-sm mb-3">{reminder.message}</p>}
           {!reminder.blocked && (
             <button className={reminder.on ? "flow-secondary" : "flow-primary"} disabled={reminder.busy} onClick={reminder.toggle}>
@@ -61,7 +62,7 @@ export function ReminderCard({ variant = "settings", className = "" }: { variant
           )}
         </div>
         {variant === "prompt" && (
-          <button className="session-icon" aria-label="Ahora no" onClick={dismiss}><X size={18} /></button>
+          <IconButton size="sm" label="Ahora no" icon={<X />} onClick={dismiss} />
         )}
       </div>
     </section>

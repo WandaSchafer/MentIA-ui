@@ -1,4 +1,3 @@
-import { Select } from "../components/Select";
 import { LevelProgress, progressChange } from "../components/LevelProgress";
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext";
@@ -6,18 +5,24 @@ import { categoryName, useJourney } from "../context/JourneyContext";
 import { mentiaApi, type SessionSummary } from "../services/api";
 import { useApiData } from "../hooks/useApiData";
 import { Mascot, type MascotGreeting } from "../mascot";
-import { ArrowRight } from "lucide-react";
-import { Button, Chip, Panel as UiPanel } from "../ui";
+import { ArrowRight, Award, CheckCircle2, ChevronRight, Lock, PauseCircle } from "lucide-react";
+import { Button, Chip, Panel as UiPanel, Tabs } from "../ui";
+/** Página interna con título grande. `subtitle` va debajo del título. */
 export function Panel({
   title,
+  subtitle,
   children,
 }: {
   title: string;
+  subtitle?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flow-page">
-      <h1 className="font-space text-2xl font-bold mb-4">{title}</h1>
+    <div className="screen-page">
+      <header className="screen-header">
+        <h1 className="ui-title" data-level="2">{title}</h1>
+        {subtitle && <p className="ui-subtitle">{subtitle}</p>}
+      </header>
       {children}
     </div>
   );
@@ -116,6 +121,11 @@ const statusLabel: Record<string, string> = {
   GENERATED: "Sin empezar",
   IN_PROGRESS: "En curso",
 };
+const historyFilters = [
+  { value: "ALL", label: "Todas" },
+  { value: "COMPLETED", label: "Completadas" },
+  { value: "ABANDONED", label: "Abandonadas" },
+];
 export function HistoryScreen() {
   const { history, openResult, token } = useJourney();
   const [filter, setFilter] = useState("ALL");
@@ -132,62 +142,60 @@ export function HistoryScreen() {
     setHasMore((page + 2) * 30 < next.totalElements);
   }
   return (
-    <Panel title="Historial">
-      <label>
-        Mostrar
-        <Select value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="ALL">Todas las sesiones</option>
-          <option value="COMPLETED">Completadas</option>
-          <option value="ABANDONED">Abandonadas</option>
-        </Select>
-      </label>
-      <div className="history-grid mt-4 space-y-3">
-        {!visible.length && (
-          <p className="flow-card">
-            No hay sesiones para este filtro. Comenzá desde Entrenar.
-          </p>
-        )}
+    <Panel title="Historial" subtitle="Tus sesiones, de la más reciente a la más vieja.">
+      <Tabs label="Mostrar" options={historyFilters} value={filter} onChange={setFilter} className="self-start" />
+      <div className="history-list">
+        {!visible.length && <UiPanel size="md"><p className="text-secondary">No hay sesiones para este filtro. Comenzá desde Entrenar.</p></UiPanel>}
         {visible.map((r) => {
           const complete = r.status === "COMPLETED";
-          const when = r.finishedAt ? new Date(r.finishedAt).toLocaleString("es-AR") : "Sin finalizar";
-          const content = <>
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <span className="history-icon material-symbols-outlined" aria-hidden="true">{complete ? "task_alt" : "pause_circle"}</span>
-              <span className={`status-badge ${complete ? "completed" : "abandoned"}`}>{statusLabel[r.status]}</span>
-            </div>
-            <strong className="block font-space">{r.type === "INITIAL_ASSESSMENT" ? "Evaluación inicial" : "Entrenamiento"} · {statusLabel[r.status]}</strong>
-            <span className="block text-sm mt-2 text-slate-500 dark:text-slate-400">
-              {when} · {r.itemsCompleted} actividades
-            </span>
-            {complete ? <span className="flex justify-between items-center mt-4 pt-3 border-t border-slate-200 dark:border-white/10 flow-link">
-              Ver resultado · {Math.round((r.accuracy ?? 0) * 100)}%<span aria-hidden="true">→</span>
-            </span> : <span className="block text-sm mt-3 text-slate-500 dark:text-slate-400">Sesión sin completar · sin XP</span>}
-          </>;
-          return complete ? <button className="flow-card history-card w-full text-left" key={r.id} onClick={() => openResult(r.id)}>{content}</button>
-            : <article className="flow-card w-full text-left" key={r.id}>{content}</article>;
+          const when = r.finishedAt ? new Date(r.finishedAt).toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" }) : "Sin finalizar";
+          const content = (
+            <>
+              <span className="history-icon" data-tone={complete ? "done" : undefined} aria-hidden="true">
+                {complete ? <CheckCircle2 /> : <PauseCircle />}
+              </span>
+              <span className="history-text">
+                <strong>{r.type === "INITIAL_ASSESSMENT" ? "Evaluación inicial" : "Entrenamiento"} · {statusLabel[r.status]}</strong>
+                <span>{when} · {r.itemsCompleted} actividades</span>
+                {!complete && <span>Sesión sin completar · sin XP</span>}
+              </span>
+              {complete && (
+                <span className="history-end">
+                  {Math.round((r.accuracy ?? 0) * 100)}%<ChevronRight aria-hidden="true" />
+                </span>
+              )}
+            </>
+          );
+          return complete ? (
+            <button className="history-item" key={r.id} onClick={() => openResult(r.id)}>
+              {content}
+            </button>
+          ) : (
+            <article className="history-item" key={r.id}>{content}</article>
+          );
         })}
       </div>
-      {hasMore && <button className="flow-link mt-4" onClick={loadMore}>Ver más sesiones</button>}
+      {hasMore && <Button variant="secondary" className="self-center" onClick={loadMore}>Ver más sesiones</Button>}
     </Panel>
   );
 }
 export function AchievementsScreen() {
   const { data, error, loading } = useApiData(mentiaApi.achievements);
+  const unlocked = data?.filter((a) => a.unlocked).length ?? 0;
   return (
-    <Panel title="Tus logros">
-      <p className="mb-4">Logros por usar MentIA con constancia. Se desbloquean al completar sesiones.</p>
+    <Panel title="Tus logros" subtitle="Logros por usar MentIA con constancia. Se desbloquean al completar sesiones.">
+      {data && <Chip tone="success" icon={<Award />} className="self-start">{unlocked} de {data.length} obtenidos</Chip>}
       {loading && <p>Cargando logros…</p>}
       {error && <p role="alert">{error}</p>}
-      <div className="achievements-grid space-y-3">
+      <div className="achievement-list">
         {data?.map((a) => (
-          <section className="flow-card" key={a.code}>
-            <strong>
-              {a.unlocked ? "★" : "☆"} {a.name}
-            </strong>
-            <p className="text-sm mt-2">{a.description}</p>
-            <span className="text-accent text-sm">
-              {a.unlocked ? `Obtenido${a.unlockedAt ? ` el ${new Date(a.unlockedAt).toLocaleDateString("es-AR")}` : ""}` : "Por descubrir"}
-            </span>
+          <section className="achievement" data-unlocked={a.unlocked || undefined} key={a.code} aria-label={a.name}>
+            <span className="achievement-icon" aria-hidden="true">{a.unlocked ? <Award /> : <Lock />}</span>
+            <div className="achievement-text">
+              <strong>{a.name}</strong>
+              <p>{a.description}</p>
+              <span>{a.unlocked ? `Obtenido${a.unlockedAt ? ` el ${new Date(a.unlockedAt).toLocaleDateString("es-AR")}` : ""}` : "Por descubrir"}</span>
+            </div>
           </section>
         ))}
       </div>
