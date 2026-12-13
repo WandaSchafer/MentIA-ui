@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Button } from "../ui";
 import { GameProps, num, pickAvoiding, seededRandom, strings, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
+import { scoreSequence } from "./sequenceScore";
 
 const GAP_MS = 250;
 
@@ -33,13 +34,14 @@ export function SequenceGame({ item, paused, onDone }: GameProps) {
   const clock = useActiveClock(answering, paused);
 
   function confirm() {
-    const correct = expected.filter((s, i) => answer[i] === s).length;
+    // Puntaje parcial: un elemento cambiado o dos vecinos invertidos pesan menos que perder el orden.
+    const { distance, accuracy, ...metrics } = scoreSequence(expected, answer);
     onDone({
-      isCorrect: correct === length,
-      accuracy: correct / length,
+      isCorrect: distance === 0,
+      accuracy,
       responseTimeMs: clock.current,
       response: { sequence: answer },
-      metrics: { length, correctPositions: correct },
+      metrics,
     });
   }
 
