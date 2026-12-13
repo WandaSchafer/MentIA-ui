@@ -2,6 +2,7 @@
 @import "./styles/tokens.css";
 @import "./styles/components.css";
 @import "./styles/shell.css";
+@import "./styles/home.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
@@ -217,8 +218,6 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 .app-frame .flow-page, .home-page, .profile-page { width:100%; min-height:0; padding:1.25rem 1rem 1.75rem; }
 .flow-page > h1 { overflow-wrap:anywhere; }
 .flow-card { min-width:0; }
-.home-greeting { flex-wrap:wrap; }
-.home-greeting h1 { overflow-wrap:anywhere; }
 .dashboard-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
 .dashboard-grid > * { min-width:0; }
 .session-header { flex-shrink:0; }
@@ -281,26 +280,12 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
   flex:0 0 auto;
   padding-bottom:calc(3rem + env(safe-area-inset-bottom, 0px));
 }
-.home-page { display:block; }
-.home-page .dashboard-grid { grid-auto-rows:auto; align-items:stretch; }
-.home-page .dashboard-grid > [data-widget] { min-width:0; align-self:stretch; display:flex; flex-direction:column; }
-.home-page .dashboard-grid > [data-widget] > :last-child { flex:1; }
-/* Use actual content width: a sidebar or a narrow window must not squeeze cards. */
-@container app-content (min-width:960px) {
-  .home-page .dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
-  .home-page .dashboard-grid > [data-widget] { grid-column:auto; }
-}
 @media (max-width:479px) {
-  .home-greeting > :first-child { min-width:0; flex:1 1 100%; }
 }
 
 /* Shared dimensions keep paired cards and profile details aligned. */
-.home-page .dashboard-surface { border-radius:24px; padding:24px; }
 .training-card, .training-content { display:flex; flex-direction:column; }
 .training-content { flex:1; }
-.home-page .dashboard-action { height:48px; min-height:48px; flex-shrink:0; font-size:14px; }
-.home-page .dashboard-action > span { font-size:14px; }
-.home-page .dashboard-action > .material-symbols-outlined { font-size:20px; }
 .evolution-visual { flex:1; justify-content:center; }
 .metrics-grid { flex:1; align-items:stretch; }
 .metric-card { min-height:180px; border-radius:24px; gap:8px; }
@@ -326,7 +311,6 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
   .advice-card { align-items:center; }
 }
 @media (max-width:479px) {
-  .home-page .dashboard-surface { padding:20px; }
   .metric-card { padding:16px; min-height:184px; }
   .metrics-grid { gap:12px; }
   .profile-identity { gap:12px; }

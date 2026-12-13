@@ -8,7 +8,7 @@ import { useApp } from "../context/AppContext";
 import { BrandLogo } from "../components/BrandLogo";
 
 export const WelcomeScreen: React.FC = () => {
-  const { setCurrentTab, setHasSeenOnboarding } = useApp();
+  const { setCurrentTab } = useApp();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const handleStart = () => setCurrentTab("registro");

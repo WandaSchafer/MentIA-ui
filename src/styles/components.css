@@ -39,7 +39,7 @@
     color: var(--text-primary);
   }
   /* Hoja que contrasta con el fondo (marino en claro, hielo en oscuro). */
-  .ui-panel[data-tone="inverse"] { background: var(--surface-inverse); border-color: transparent; color: var(--text-on-inverse); --text-primary: var(--text-on-inverse); --text-secondary: color-mix(in srgb, var(--text-on-inverse) 72%, transparent); }
+  .ui-panel[data-tone="inverse"] { background: var(--surface-inverse); border-color: transparent; color: var(--text-on-inverse); --text-primary: var(--text-on-inverse); --text-secondary: color-mix(in srgb, var(--text-on-inverse) 72%, transparent); --action-text: var(--action-text-on-inverse); }
 
   /* Botones en píldora. El principal es uno por bloque. */
   .ui-button {
@@ -170,7 +170,7 @@
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   .ui-row:hover:not(:disabled) { border-color: var(--action-text); }
-  .ui-row[data-tone="inverse"] { background: var(--surface-inverse); color: var(--text-on-inverse); border-color: transparent; }
+  .ui-row[data-tone="inverse"] { background: var(--surface-inverse); color: var(--text-on-inverse); border-color: transparent; --action-text: var(--action-text-on-inverse); }
   .ui-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
   .ui-row-title { font-weight: 600; font-size: 1rem; }
   .ui-row-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; }

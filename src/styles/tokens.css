@@ -31,6 +31,7 @@
     --surface-sunken: color-mix(in srgb, var(--palette-navy-deep) 60%, transparent);
     --surface-inverse: var(--palette-ice-light); /* hoja o tarjeta que contrasta con el fondo */
     --text-on-inverse: var(--palette-ink);
+    --action-text-on-inverse: #2457c5;
     --border-glass: color-mix(in srgb, var(--palette-white) 12%, transparent);
     --border-strong: color-mix(in srgb, var(--palette-white) 24%, transparent);
     --text-primary: #eef3ff;
@@ -76,6 +77,7 @@
     --surface-sunken: color-mix(in srgb, #9fb4d8 18%, transparent);
     --surface-inverse: var(--palette-navy);
     --text-on-inverse: #eef3ff;
+    --action-text-on-inverse: var(--palette-cobalt-light);
     --border-glass: color-mix(in srgb, var(--palette-white) 70%, transparent);
     --border-strong: #c3d0e6;
     --text-primary: var(--palette-ink);
