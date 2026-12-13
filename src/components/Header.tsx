@@ -5,7 +5,7 @@ import { useJourney } from "../context/JourneyContext";
 import { useTheme } from "../context/ThemeContext";
 import type { ScreenTab } from "../types";
 import { APP_NAME } from "../brand";
-import { Chip } from "../ui";
+import { Chip, IconButton } from "../ui";
 import { BrandLogo } from "./BrandLogo";
 
 /** Nombre de cada pantalla en el header; las de la navegación usan la misma etiqueta que la navegación. */
@@ -50,22 +50,16 @@ export const Header: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <div className="app-header-chips">
-            <Chip icon={<Flame />} label={`Racha de ${userStats.streakDays} ${userStats.streakDays === 1 ? "día" : "días"}`}>{userStats.streakDays}</Chip>
+            <Chip icon={<Flame />} tone="success" label={`Racha de ${userStats.streakDays} ${userStats.streakDays === 1 ? "día" : "días"}`}>{userStats.streakDays}</Chip>
             <Chip icon={<Zap />} label={`Nivel ${userStats.level}`}>{userStats.level}</Chip>
           </div>
-          <button onClick={toggleTheme} aria-label={`Cambiar tema (ahora: ${themeLabels[theme]})`} title="Cambiar tema" className="app-icon-button">
-            <Icon aria-hidden="true" />
-          </button>
+          <IconButton onClick={toggleTheme} label={`Cambiar tema (ahora: ${themeLabels[theme]})`} title="Cambiar tema" icon={<Icon />} />
           {isAdmin && (
-            <button onClick={() => setCurrentTab("admin")} aria-label="Panel admin" title="Panel admin"
-              aria-current={currentTab === "admin" ? "page" : undefined} className="app-icon-button">
-              <ChartNoAxesCombined aria-hidden="true" />
-            </button>
+            <IconButton onClick={() => setCurrentTab("admin")} label="Panel admin"
+              aria-current={currentTab === "admin" ? "page" : undefined} icon={<ChartNoAxesCombined />} />
           )}
-          <button onClick={() => setCurrentTab("perfil")} aria-label="Ir a mi perfil" title={userStats.username}
-            aria-current={currentTab === "perfil" ? "page" : undefined} className="app-icon-button app-avatar">
-            <UserRound aria-hidden="true" />
-          </button>
+          <IconButton onClick={() => setCurrentTab("perfil")} label="Ir a mi perfil" title={userStats.username} variant="action"
+            aria-current={currentTab === "perfil" ? "page" : undefined} icon={<UserRound />} />
         </div>
       </div>
     </header>

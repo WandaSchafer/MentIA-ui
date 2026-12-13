@@ -14,4 +14,4 @@ Cada pantalla tiene su dirección (`src/context/routes.ts`): `/inicio`, `/entren
 
 ## Estructura
 
-El fondo azul con luces difusas está detrás de toda la app. El encabezado es una barra de vidrio con la marca, racha, nivel, tema, panel admin y perfil; en celulares la marca queda solo con el logo. El menú principal es una píldora de vidrio flotante abajo y, desde 1100 px, una columna lateral.
+El fondo azul con luces difusas está detrás de toda la app. El encabezado deja ver el fondo: marca a la izquierda y, a la derecha, racha, nivel y botones redondos de tema, panel admin y perfil; en celulares la marca queda solo con el logo. El menú principal es una barra de vidrio flotante abajo con Entrenar como botón central cobalto y, desde 1100 px, una columna lateral con Entrenar primero.

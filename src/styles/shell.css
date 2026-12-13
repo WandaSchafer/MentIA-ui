@@ -4,43 +4,20 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 0.75rem 0.75rem 0;
+  padding: 0.75rem 1rem 0;
 }
 .app-header-bar {
-  height: 60px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0 0.5rem 0 0.75rem;
-  border-radius: var(--size-radius-card);
-  background: var(--surface-glass);
-  border: 1px solid var(--border-glass);
-  -webkit-backdrop-filter: blur(var(--blur-glass));
-  backdrop-filter: blur(var(--blur-glass));
 }
-.app-header-brand { display: flex; align-items: center; gap: 0.6rem; min-width: 0; cursor: pointer; color: var(--text-primary); }
+.app-header-brand { display: flex; align-items: center; gap: 0.6rem; min-width: 0; cursor: pointer; color: var(--text-primary); border-radius: var(--size-radius-pill); }
 .app-header-chips { display: flex; gap: 0.4rem; }
-.app-icon-button {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--size-radius-pill);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-.app-icon-button svg { width: 20px; height: 20px; }
-.app-icon-button:hover { background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
-.app-icon-button[aria-current="page"] { background: color-mix(in srgb, var(--action) 20%, transparent); color: var(--action-text); }
-.app-avatar { background: var(--action); color: var(--text-on-accent); }
-.app-avatar:hover { background: var(--action-hover); }
-.app-icon-button:focus-visible,
+.app-header .ui-icon-button[aria-current="page"]:not([data-variant="action"]) { color: var(--action-text); border-color: var(--action-text); }
 .app-header-brand:focus-visible,
 .navigation-item:focus-visible,
-.section-nav a:focus-visible,
 .section-nav button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* Aviso general (errores de conexión, etc.). */
@@ -89,26 +66,26 @@
 .section-nav button:hover:not([aria-current="page"]) { color: var(--text-primary); }
 .section-nav button[aria-current="page"] { background: var(--tab-active-bg); color: var(--tab-active-text); }
 
-/* Menú principal: píldora de vidrio flotante abajo. */
+/* Menú principal: barra de vidrio flotante con Entrenar al centro, más grande y en cobalto. */
 .app-navigation {
   flex-shrink: 0;
   z-index: 40;
-  padding: 0.5rem 0.75rem max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding: 0.5rem 1rem max(0.85rem, env(safe-area-inset-bottom, 0px));
 }
 .navigation-dock {
   max-width: 440px;
   margin: 0 auto;
-  height: 68px;
+  height: 72px;
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.4rem;
+  padding: 0 0.5rem;
   border-radius: var(--size-radius-pill);
   background: var(--surface-glass-strong);
   border: 1px solid var(--border-glass);
   -webkit-backdrop-filter: blur(var(--blur-glass));
   backdrop-filter: blur(var(--blur-glass));
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--palette-deep) 35%, transparent);
+  box-shadow: var(--shadow-float);
 }
 .navigation-item {
   flex: 1;
@@ -118,23 +95,45 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  border-radius: var(--size-radius-pill);
+  gap: 3px;
   color: var(--text-secondary);
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease;
 }
-.navigation-item svg { width: 22px; height: 22px; }
+.navigation-icon {
+  width: 40px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--size-radius-pill);
+  transition: background-color 0.15s ease;
+}
+.navigation-icon svg { width: 22px; height: 22px; }
 .navigation-item:hover:not([aria-current="page"]) { color: var(--text-primary); }
-.navigation-item[aria-current="page"] { background: var(--action); color: var(--text-on-accent); }
+.navigation-item[aria-current="page"] { color: var(--action-text); }
+.navigation-item[aria-current="page"] .navigation-icon { background: color-mix(in srgb, var(--action) 20%, transparent); }
+/* Entrenar: círculo cobalto que sobresale de la barra. */
+.navigation-item[data-main] .navigation-icon {
+  width: 58px;
+  height: 58px;
+  margin-top: -30px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--text-on-action);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--action) 45%, transparent);
+  border: 4px solid var(--surface-canvas);
+}
+.navigation-item[data-main] .navigation-icon svg { width: 26px; height: 26px; }
+.navigation-item[data-main][aria-current="page"] .navigation-icon { background: var(--action-hover); }
 
 /* En celulares la marca queda solo con el logo, para dejar lugar a racha y nivel. */
 @media (max-width: 479px) {
   .app-header-brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .app-header-chips .ui-chip { padding-inline: 0.6rem; }
-  .app-icon-button { width: 36px; height: 36px; }
+  .app-header .ui-icon-button { width: 40px; height: 40px; }
 }
 @media (max-width: 379px) {
   .app-header-chips { display: none; }
@@ -142,10 +141,16 @@
 
 /* Pantallas anchas: el menú pasa a una columna lateral de vidrio. */
 @media (min-width: 1100px) {
-  .app-header { padding: 1rem 1rem 0; }
+  .app-header { padding: 1.25rem 1.5rem 0; }
   .app-frame[data-navigation="true"] .app-content,
-  .app-frame[data-navigation="true"] .progress-navigation-frame { margin-left: 232px; }
-  .app-frame .app-navigation { position: absolute; left: 0; top: 92px; bottom: 0; width: 232px; padding: 0.75rem 0 1rem 1rem; }
-  .app-frame .navigation-dock { flex-direction: column; align-items: stretch; height: auto; max-width: none; padding: 0.5rem; border-radius: var(--size-radius-panel); gap: 0.25rem; box-shadow: none; }
-  .app-frame .navigation-item { flex: none; flex-direction: row; justify-content: flex-start; gap: 0.75rem; height: 48px; padding: 0 1rem; font-size: 0.95rem; }
+  .app-frame[data-navigation="true"] .progress-navigation-frame { margin-left: 248px; }
+  .app-frame .app-navigation { position: absolute; left: 0; top: 96px; bottom: 0; width: 248px; padding: 0.75rem 0 1.5rem 1.5rem; }
+  .app-frame .navigation-dock { flex-direction: column; align-items: stretch; height: auto; max-width: none; padding: 0.6rem; border-radius: var(--size-radius-panel); gap: 0.35rem; }
+  .app-frame .navigation-item { flex: none; flex-direction: row; justify-content: flex-start; gap: 0.75rem; height: 52px; padding: 0 0.5rem; font-size: 0.95rem; border-radius: var(--size-radius-pill); }
+  .app-frame .navigation-item[aria-current="page"] { background: color-mix(in srgb, var(--action) 16%, transparent); }
+  .app-frame .navigation-item[aria-current="page"] .navigation-icon { background: none; }
+  /* En la columna, Entrenar va primero como botón cobalto ancho. */
+  .app-frame .navigation-item[data-main] { order: -1; background: var(--action); color: var(--text-on-action); margin-bottom: 0.5rem; }
+  .app-frame .navigation-item[data-main] .navigation-icon { width: 40px; height: 32px; margin: 0; border: 0; box-shadow: none; background: none; }
+  .app-frame .navigation-item[data-main]:hover { background: var(--action-hover); color: var(--text-on-action); }
 }

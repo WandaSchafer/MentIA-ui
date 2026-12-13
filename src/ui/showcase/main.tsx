@@ -1,5 +1,4 @@
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/unbounded";
 import "@fontsource-variable/onest";
 import "../../index.css";
 import { Showcase } from "./Showcase";

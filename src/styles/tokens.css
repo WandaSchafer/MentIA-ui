@@ -1,102 +1,98 @@
 /*
- * Tokens del sistema de diseño (guía de diseño, dic 2026).
- * Paleta principal: azul noche con verde menta como único acento.
- * La variante azul marino se activa con data-palette="marino" en <html>.
- * Los nombres de los tokens describen el rol, no el color, para poder ajustar la paleta sin tocar componentes.
+ * Tokens del sistema de diseño. Colores tomados de las referencias elegidas (dic 2026): azul cobalto para lo
+ * destacado y lo que se toca, marino de fondo en el tema oscuro y hielo en el claro. El menta queda solo para
+ * logros, aciertos y la mascota.
+ * Los componentes usan roles (--surface-*, --text-*, --action, --success), nunca hex sueltos.
  */
 
 @layer base {
   :root {
-    /* Paleta principal (azul original) */
-    --palette-deep: #0f1524; /* Azul profundo: texto sobre verde, sombras, fondos hundidos */
-    --palette-night: #161e31; /* Azul noche: fondo de la app */
-    --palette-slate: #2a3352; /* Azul pizarra: superficies */
-    --palette-mist: #46527e; /* Azul bruma: bordes, líneas */
-    --palette-glow: #3a4a8c; /* Azul luz: luces difusas del fondo */
-    --palette-shell: #ede9e6; /* Shell: texto principal */
-    --palette-lavender: #a9aec6; /* Lavanda gris: texto secundario */
-    --palette-seafoam: #c2ccc4; /* Sea foam: barras de progreso, aciertos */
-    --palette-mint: #7fd3ae; /* Verde menta: acento */
-    --palette-mint-dark: #4fa889; /* Menta oscuro: hover y sombras verdes */
-    --palette-error: #c9566a; /* Rojo error */
+    /* Paleta */
+    --palette-navy-deep: #071029;
+    --palette-navy: #0b1736;
+    --palette-navy-raised: #13244f;
+    --palette-cobalt: #2b66e0;
+    --palette-cobalt-dark: #1d4fbd;
+    --palette-cobalt-light: #8db7ff;
+    --palette-sky: #5ea2f7;
+    --palette-ice: #e7eef9;
+    --palette-ice-light: #f5f8fd;
+    --palette-ink: #0e1a3a;
+    --palette-mint: #7fd3ae;
+    --palette-mint-dark: #2e7a5f;
+    --palette-error: #e05570;
+    --palette-white: #ffffff;
 
-    /* Roles (lo que usan los componentes) */
-    --surface-canvas: var(--palette-night);
-    --surface-raised: var(--palette-slate);
-    --surface-glass: color-mix(in srgb, var(--palette-mist) 16%, transparent);
-    --surface-glass-strong: color-mix(in srgb, var(--palette-mist) 26%, transparent);
-    --surface-sunken: color-mix(in srgb, var(--palette-deep) 55%, transparent);
-    --border-glass: color-mix(in srgb, var(--palette-shell) 12%, transparent);
-    --border-strong: var(--palette-mist);
-    --text-primary: var(--palette-shell);
-    --text-secondary: var(--palette-lavender);
-    --text-on-accent: var(--palette-deep);
-    --action: var(--palette-mint); /* relleno de lo que se toca o se logra */
-    --action-hover: var(--palette-mint-dark);
-    --action-text: var(--palette-mint); /* acento usado como color de texto o ícono */
-    --progress: var(--palette-seafoam);
+    /* Roles: tema oscuro (por defecto) */
+    --surface-canvas: var(--palette-navy);
+    --surface-raised: var(--palette-navy-raised);
+    --surface-glass: color-mix(in srgb, var(--palette-white) 7%, transparent);
+    --surface-glass-strong: color-mix(in srgb, var(--palette-white) 12%, transparent);
+    --surface-sunken: color-mix(in srgb, var(--palette-navy-deep) 60%, transparent);
+    --surface-inverse: var(--palette-ice-light); /* hoja o tarjeta que contrasta con el fondo */
+    --text-on-inverse: var(--palette-ink);
+    --border-glass: color-mix(in srgb, var(--palette-white) 12%, transparent);
+    --border-strong: color-mix(in srgb, var(--palette-white) 24%, transparent);
+    --text-primary: #eef3ff;
+    --text-secondary: #a9b7d6;
+    --action: var(--palette-cobalt); /* lo que se toca y lo destacado */
+    --action-hover: var(--palette-cobalt-dark);
+    --action-text: var(--palette-cobalt-light); /* acento usado como texto o ícono */
+    --text-on-action: var(--palette-white);
+    --highlight-gradient: linear-gradient(135deg, #3d7bf0 0%, var(--palette-cobalt) 45%, var(--palette-cobalt-dark) 100%);
+    --success: var(--palette-mint); /* logros, aciertos, racha */
+    --success-text: var(--palette-mint);
+    --progress: var(--palette-sky);
     --danger: var(--palette-error);
-    --glow-1: var(--palette-glow);
-    --glow-2: var(--palette-slate);
-    --glow-mint: color-mix(in srgb, var(--palette-mint) 22%, transparent);
-    --focus-ring: var(--palette-mint);
-    --tab-active-bg: var(--palette-shell);
-    --tab-active-text: var(--palette-deep);
+    --glow-1: #1f4fbd;
+    --glow-2: #0f2a6b;
+    --glow-3: #2e6fd8;
+    --focus-ring: var(--palette-cobalt-light);
+    --tab-active-bg: var(--palette-cobalt);
+    --tab-active-text: var(--palette-white);
+    --shadow-float: 0 12px 32px color-mix(in srgb, var(--palette-navy-deep) 55%, transparent);
 
     /* Formas */
-    --size-radius-panel: 28px;
-    --size-radius-card: 18px;
-    --size-radius-cell: 12px;
+    --size-radius-panel: 32px;
+    --size-radius-card: 24px;
+    --size-radius-cell: 16px;
     --size-radius-pill: 999px;
-    --blur-glass: 18px;
+    --blur-glass: 20px;
     --bar-height: 10px;
 
-    /* Tipografía */
-    --family-display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
+    /* Tipografía: una sola familia sans geométrica, como en las referencias */
+    --family-display: "Onest Variable", "Onest", system-ui, sans-serif;
     --family-body: "Onest Variable", "Onest", system-ui, sans-serif;
     --text-base-size: 17px;
-    --tracking-display: -0.02em;
+    --tracking-display: -0.025em;
   }
 
-  :root[data-palette="marino"] {
-    --palette-deep: #091330;
-    --palette-night: #0f1d3f;
-    --palette-slate: #1b2c58;
-    --palette-mist: #97a6c4;
-    --palette-glow: #2a4690;
-    --palette-lavender: #b0bbd6;
-    /* Con un borde más claro, el vidrio necesita menos opacidad para verse igual. */
-    --surface-glass: color-mix(in srgb, var(--palette-mist) 10%, transparent);
-    --surface-glass-strong: color-mix(in srgb, var(--palette-mist) 18%, transparent);
-  }
-
-  /*
-   * Tema claro: la guía define el oscuro y el claro se deriva de los mismos roles, con contraste AA sobre fondo
-   * claro. Se diseña a la par del oscuro en cada pantalla.
-   */
+  /* Tema claro: fondo hielo y vidrio blanco. */
   [data-theme="light"] {
-    --surface-canvas: #f3f1ee;
-    --surface-raised: #ffffff;
-    --surface-glass: color-mix(in srgb, #ffffff 72%, transparent);
-    --surface-glass-strong: color-mix(in srgb, #ffffff 88%, transparent);
-    --surface-sunken: color-mix(in srgb, var(--palette-slate) 7%, transparent);
-    --border-glass: color-mix(in srgb, var(--palette-night) 12%, transparent);
-    --border-strong: #b7bccf;
-    --text-primary: var(--palette-night);
-    --text-secondary: #4a5170;
-    --action-text: #2e7a5f;
-    --progress: #8fb5a3;
-    --danger: #b23b52;
-    --glow-1: #c9d3f0;
-    --glow-2: #e3e7f3;
-    --glow-mint: color-mix(in srgb, var(--palette-mint) 30%, transparent);
-    --focus-ring: #2e7a5f;
-    --tab-active-bg: var(--palette-night);
-    --tab-active-text: var(--palette-shell);
+    --surface-canvas: var(--palette-ice);
+    --surface-raised: var(--palette-white);
+    --surface-glass: color-mix(in srgb, var(--palette-white) 62%, transparent);
+    --surface-glass-strong: color-mix(in srgb, var(--palette-white) 82%, transparent);
+    --surface-sunken: color-mix(in srgb, #9fb4d8 18%, transparent);
+    --surface-inverse: var(--palette-navy);
+    --text-on-inverse: #eef3ff;
+    --border-glass: color-mix(in srgb, var(--palette-white) 70%, transparent);
+    --border-strong: #c3d0e6;
+    --text-primary: var(--palette-ink);
+    --text-secondary: #52627f;
+    --action-text: #2457c5;
+    --success-text: var(--palette-mint-dark);
+    --progress: var(--palette-cobalt);
+    --danger: #c23a55;
+    --glow-1: #c4d8f6;
+    --glow-2: #f3f6fb;
+    --glow-3: #a9c8f2;
+    --focus-ring: var(--palette-cobalt);
+    --shadow-float: 0 12px 32px color-mix(in srgb, #5b78a8 22%, transparent);
   }
 }
 
-/* Utilidades de Tailwind generadas a partir de los tokens: bg-canvas, text-secondary, border-glass, font-display, etc. */
+/* Utilidades de Tailwind generadas a partir de los roles: bg-canvas, text-secondary, bg-action, etc. */
 @theme inline {
   --color-canvas: var(--surface-canvas);
   --color-raised: var(--surface-raised);
@@ -104,14 +100,14 @@
   --color-sunken: var(--surface-sunken);
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
-  --color-on-accent: var(--text-on-accent);
+  --color-on-action: var(--text-on-action);
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-action-text: var(--action-text);
-  --color-seafoam: var(--progress);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-progress: var(--progress);
   --color-danger: var(--danger);
-  --color-deep: var(--palette-deep);
-  --color-mist: var(--palette-mist);
   --font-display: var(--family-display);
   --font-sans: var(--family-body);
   --radius-panel: var(--size-radius-panel);

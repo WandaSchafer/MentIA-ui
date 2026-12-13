@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { Button, Chip, Panel, ProgressBar, Tabs, TextField, Title } from "../src/ui";
+import { ActionRow, Button, Chip, IconButton, Panel, ProgressBar, ProgressRing, Stat, Tabs, TextField, Title } from "../src/ui";
 
 describe("componentes base", () => {
   it("Button es principal por defecto y no envía formularios salvo que se pida", async () => {
@@ -89,5 +89,45 @@ describe("componentes base", () => {
     const region = screen.getByRole("region", { name: "Resumen" });
     expect(region).toHaveAttribute("data-tone", "sunken");
     expect(region).toHaveAttribute("data-size", "md");
+  });
+});
+
+describe("componentes de las referencias", () => {
+  it("IconButton exige nombre accesible y oculta el ícono", async () => {
+    const onClick = vi.fn();
+    render(<IconButton label="Ajustes" icon={<svg data-testid="icono" />} onClick={onClick} />);
+    const button = screen.getByRole("button", { name: "Ajustes" });
+    expect(screen.getByTestId("icono").parentElement).toHaveAttribute("aria-hidden", "true");
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("ProgressRing redondea, limita y muestra el porcentaje", () => {
+    const { rerender } = render(<ProgressRing value={66.4} label="Meta del día" />);
+    const ring = screen.getByRole("progressbar", { name: "Meta del día" });
+    expect(ring).toHaveAttribute("aria-valuenow", "66");
+    expect(ring).toHaveTextContent("66%");
+    rerender(<ProgressRing value={140} label="Meta del día" />);
+    expect(ring).toHaveAttribute("aria-valuenow", "100");
+  });
+
+  it("Stat muestra número, unidad y etiqueta", () => {
+    render(<Stat value="2" unit="/3" label="sesiones hechas" />);
+    expect(screen.getByText("sesiones hechas")).toBeInTheDocument();
+    expect(screen.getByText("/3")).toHaveClass("ui-stat-unit");
+  });
+
+  it("ActionRow es un solo botón con título y etiquetas", async () => {
+    const onClick = vi.fn();
+    render(<ActionRow title="Secuencia inversa" meta={["Memoria de trabajo", "3 min"]} onClick={onClick} />);
+    const row = screen.getByRole("button", { name: /Secuencia inversa/ });
+    expect(row).toHaveTextContent("3 min");
+    await userEvent.click(row);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("Button con ícono final lo deja fuera del nombre accesible", () => {
+    render(<Button trailing={<svg />}>Ingresar</Button>);
+    expect(screen.getByRole("button", { name: "Ingresar" })).toHaveAttribute("data-trailing", "true");
   });
 });

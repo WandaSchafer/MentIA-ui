@@ -196,7 +196,7 @@ a:focus-visible {
 }
 :root {
   --brand: var(--action);
-  --brand-ink: var(--text-on-accent);
+  --brand-ink: var(--text-on-action);
   --accent: var(--action-text);
   --canvas: var(--surface-canvas);
   --ink: var(--text-primary);
