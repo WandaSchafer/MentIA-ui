@@ -67,8 +67,11 @@ describe("Mecánicas", () => {
   it("cuadrícula: hay que marcar las mismas casillas", () => {
     vi.useFakeTimers();
     const done = play(item("SPATIAL_GRID", { gridSize: 3, cellsToRemember: 2, exposureMs: 1000 }, { highlightColor: "#ff0000" }));
-    const lit = screen.getAllByRole("button").map((b, i) => (b.style.background.includes("255, 0, 0") ? i : -1)).filter((i) => i >= 0);
+    const buttons = screen.getAllByRole("button");
+    const lit = buttons.map((b, i) => (b.hasAttribute("data-lit") ? i : -1)).filter((i) => i >= 0);
     expect(lit).toHaveLength(2);
+    // Las casillas encendidas usan el color que manda el servidor.
+    expect(buttons[lit[0]].style.getPropertyValue("--lit")).toBe("#ff0000");
     advance(1000);
     lit.forEach((i) => fireEvent.click(screen.getByRole("button", { name: `Casilla ${i + 1}` })));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));

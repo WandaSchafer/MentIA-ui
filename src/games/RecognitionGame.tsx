@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Button } from "../ui";
 import { GameProps, num, seededRandom, strings, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
 
@@ -39,27 +40,27 @@ export function RecognitionGame({ item, paused, onDone }: GameProps) {
     return (
       <PhaseStage phase="study">
         <PhaseBanner tone="study" label="Memorizá" remainingMs={remaining} totalMs={exposure} />
-        <p className="mb-3 text-sm">Tratá de recordar estas imágenes · {Math.ceil(remaining / 1000)} s</p>
-        <div className="grid grid-cols-4 gap-3 py-4" aria-label="Imágenes para memorizar">
-          {targets.map((t) => <span key={t} className="text-4xl text-center">{t}</span>)}
+        <p className="game-prompt">Tratá de recordar estas imágenes · <span className="game-timer">{Math.ceil(remaining / 1000)} s</span></p>
+        <div className="game-memory" aria-label="Imágenes para memorizar">
+          {targets.map((t) => <span key={t}>{t}</span>)}
         </div>
       </PhaseStage>
     );
   return (
     <PhaseStage phase="answer">
       <PhaseBanner tone="answer" label="Tu turno" />
-      <p className="mb-3 text-sm">¿Cuáles viste recién? Tocá para marcarlas y después confirmá.</p>
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <p className="game-prompt">¿Cuáles viste recién? Tocá para marcarlas y después confirmá.</p>
+      <div className="grid grid-cols-4 gap-3">
         {options.map((o) => {
           const on = marked.includes(o);
           return (
             <button key={o} aria-pressed={on} aria-label={`Imagen ${o}`} disabled={paused}
-              className="game-tile text-3xl py-3"
+              className="game-tile text-3xl py-3 aspect-square"
               onClick={() => setMarked((m) => (on ? m.filter((x) => x !== o) : [...m, o]))}>{o}</button>
           );
         })}
       </div>
-      <button className="flow-primary" disabled={paused} onClick={confirm}>Confirmar selección</button>
+      <Button block disabled={paused} onClick={confirm}>Confirmar selección</Button>
     </PhaseStage>
   );
 }

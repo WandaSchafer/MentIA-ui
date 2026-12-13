@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
 import type { SessionItem } from "../services/api";
 import { tutorialFor } from "../games/tutorials";
-import "./ExerciseTutorial.css";
 
 export function ExerciseTutorial({ item, paused = false }: { item: SessionItem; paused?: boolean }) {
   const tutorial = useMemo(() => tutorialFor(item), [item]);

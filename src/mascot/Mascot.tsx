@@ -15,7 +15,7 @@ export interface MascotHandle {
 }
 
 /** Reacción que hace una sola vez al aparecer. */
-export type MascotGreeting = "saludar" | "feliz" | "sorprendido" | "ninguna";
+export type MascotGreeting = "saludar" | "feliz" | "sorprendido" | "triste" | "ninguna";
 
 export interface MascotProps {
   /** Ancho máximo (cualquier medida CSS). Por defecto 18rem. */

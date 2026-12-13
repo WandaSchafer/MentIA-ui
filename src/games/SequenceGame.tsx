@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Button } from "../ui";
 import { GameProps, num, pickAvoiding, seededRandom, strings, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
 
@@ -48,8 +49,8 @@ export function SequenceGame({ item, paused, onDone }: GameProps) {
     return (
       <PhaseStage phase="study">
         <PhaseBanner tone="study" label="Mirá con atención" />
-        <div className="py-2 text-center" aria-live="polite">
-          <p className="text-sm mb-2">Elemento {shown + 1} de {length}</p>
+        <div className="text-center" aria-live="polite">
+          <p className="game-prompt mb-2">Elemento {shown + 1} de {length}</p>
           <div className="nback-stage">
             {visible && <span key={shown} className="nback-symbol" aria-label="Elemento de la secuencia">{target[shown]}</span>}
           </div>
@@ -59,21 +60,21 @@ export function SequenceGame({ item, paused, onDone }: GameProps) {
   return (
     <PhaseStage phase="answer">
       <PhaseBanner tone="answer" label="Tu turno" />
-      <p className="mb-3 text-sm">{reverse ? "Ahora armala al revés: empezá por el último que viste." : "Ahora repetila en el mismo orden."}</p>
-      <div className="grid gap-2 mb-5" style={{ gridTemplateColumns: `repeat(${Math.min(length, 6)}, minmax(0, 1fr))` }} aria-label="Tu respuesta">
+      <p className="game-prompt">{reverse ? "Ahora armala al revés: empezá por el último que viste." : "Ahora repetila en el mismo orden."}</p>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(length, 6)}, minmax(0, 1fr))` }} aria-label="Tu respuesta">
         {Array.from({ length }, (_, i) => (
-          <span key={i} className="rounded-xl bg-brand/10 text-2xl text-center py-3">{answer[i] || "·"}</span>
+          <span key={i} className="game-slot" data-filled={answer[i] ? true : undefined}>{answer[i] || "·"}</span>
         ))}
       </div>
       <div className="grid grid-cols-4 gap-2">
         {palette.map((s) => (
           <button key={s} aria-label={`Elegir ${s}`} disabled={answer.length === length || paused}
-            className="rounded-2xl border border-brand/30 text-2xl py-3 hover:bg-brand/20"
+            className="game-choice" data-symbol
             onClick={() => setAnswer((a) => [...a, s])}>{s}</button>
         ))}
       </div>
-      <button className="flow-link my-4" disabled={!answer.length} onClick={() => setAnswer((a) => a.slice(0, -1))}>Deshacer</button>
-      <button className="flow-primary" disabled={answer.length !== length || paused} onClick={confirm}>Confirmar respuesta</button>
+      <Button variant="ghost" className="self-center" disabled={!answer.length} onClick={() => setAnswer((a) => a.slice(0, -1))}>Deshacer</Button>
+      <Button block disabled={answer.length !== length || paused} onClick={confirm}>Confirmar respuesta</Button>
     </PhaseStage>
   );
 }
