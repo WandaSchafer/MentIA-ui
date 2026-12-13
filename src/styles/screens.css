@@ -54,6 +54,7 @@
   .area-row:last-of-type { border-bottom: 0; }
   .area-row-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .area-row-top > span:first-child { font-weight: 600; }
+  .area-row-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .evolution-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .evolution-period { display: flex; align-items: center; gap: 0.5rem; }
   .evolution-period strong { font-size: 0.95rem; min-width: 0; }

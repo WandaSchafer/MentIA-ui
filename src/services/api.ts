@@ -86,7 +86,15 @@ export interface ProfileUpdate {
 export interface Category { code: string; name: string; description?: string; mvp: boolean }
 export interface PerformanceProfile {
   /** `progress`: puntos dentro del nivel, de 0 (piso) a 100 (techo). */
-  categories: { category: string; score: number; level: number; progress: number; updatedAt?: string }[];
+  categories: {
+    category: string; score: number; level: number; progress: number; updatedAt?: string;
+    /** Etapa del nivel (cada 10 niveles). Opcionales para convivir con una API anterior. */
+    stage?: number;
+    /** La próxima sesión del área trae el desafío de etapa (E2-11). Nunca para el supervisado. */
+    challengeReady?: boolean;
+    /** Etapas cerradas pasando su desafío: una insignia por etapa. */
+    stageBadges?: number[];
+  }[];
 }
 export interface SessionItem {
   sessionItemId: string;
@@ -132,6 +140,8 @@ export interface CategoryResult {
   /** Puntos dentro del nivel antes y después (0 a 100). En la evaluación inicial no hay "antes". */
   levelProgressBefore?: number | null;
   levelProgressAfter?: number | null;
+  /** Desafío de etapa del área en esta sesión (E2-11), o null si no lo había. */
+  stageChallenge?: { stage: number; passed: boolean } | null;
 }
 export interface SessionResult {
   sessionId: string;

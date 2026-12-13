@@ -131,7 +131,7 @@ export const HomeScreen: React.FC = () => {
                   key={c.code}
                   title={c.name}
                   aria-label={`Entrenar ${c.name}`}
-                  meta={level ? [`Nivel ${level.level}`, `${level.progress}/100 en este nivel`] : ["Sin evaluar"]}
+                  meta={level ? [`Nivel ${level.level}`, level.challengeReady ? "Desafío de etapa listo" : `${level.progress}/100 en este nivel`] : ["Sin evaluar"]}
                   disabled={!canTrain || busy}
                   onClick={() => begin("training", { category: c.code })}
                 />
