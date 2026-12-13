@@ -71,8 +71,8 @@
   }
 
   /*
-   * Tema claro provisorio: la guía define solo el oscuro. Se mantiene para no romper la preferencia guardada
-   * de quien hoy usa el claro, con los mismos roles y contraste AA sobre fondo claro.
+   * Tema claro: la guía define el oscuro y el claro se deriva de los mismos roles, con contraste AA sobre fondo
+   * claro. Se diseña a la par del oscuro en cada pantalla.
    */
   [data-theme="light"] {
     --surface-canvas: #f3f1ee;

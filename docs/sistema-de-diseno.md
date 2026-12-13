@@ -22,7 +22,7 @@ Abrir http://localhost:3000/design.html. Tiene selectores para comparar la palet
 
 - Paleta principal: azul noche (`#161E31`) con menta (`#7FD3AE`).
 - Variante azul marino: `data-palette="marino"` en `<html>`. Cambia solo los azules; claros y verde quedan iguales.
-- Tema claro: provisorio. La guía define solo el oscuro; se mantiene para no romper la preferencia de quien hoy lo usa, con contraste AA.
+- Tema claro: se mantiene como opción junto al oscuro y se diseña a la par en cada pantalla. Usa los mismos roles, con contraste AA sobre fondo claro.
 
 ## Reglas de uso
 

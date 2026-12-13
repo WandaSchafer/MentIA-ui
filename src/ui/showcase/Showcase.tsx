@@ -40,7 +40,7 @@ export function Showcase() {
           <p className="ui-subtitle">Tokens y componentes base de {APP_NAME}. Esta página es solo para revisar.</p>
           <div className="flex flex-wrap gap-3">
             <Tabs label="Paleta" value={palette} onChange={setPalette} options={[{ value: "azul", label: "Azul noche" }, { value: "marino", label: "Azul marino" }]} />
-            <Tabs label="Tema" value={theme} onChange={setTheme} options={[{ value: "dark", label: "Oscuro" }, { value: "light", label: "Claro (provisorio)" }]} />
+            <Tabs label="Tema" value={theme} onChange={setTheme} options={[{ value: "dark", label: "Oscuro" }, { value: "light", label: "Claro" }]} />
           </div>
         </header>
 
