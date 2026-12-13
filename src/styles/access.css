@@ -1,0 +1,92 @@
+/*
+ * Pantallas de acceso (bienvenida, registro, ingreso, recuperar, configuración) y la previa de la
+ * sesión y de la evaluación. Celular: mascota arriba y tarjeta de vidrio abajo. Desde 1000 px:
+ * presentación a la izquierda y tarjeta a la derecha (referencia 4: login de vidrio con botón y flecha).
+ */
+@layer components {
+  .access-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    min-height: 100%;
+    padding: 1rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px));
+  }
+  .access-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: env(safe-area-inset-top, 0px); }
+  .access-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.1rem; color: var(--text-primary); }
+
+  .access-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .access-aside { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+  .access-main { min-width: 0; }
+  .access-mascot { --minti-ancho: 8.5rem; inline-size: 8.5rem; margin-block: -0.5rem -1rem; }
+  .access-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; min-width: 0; }
+  .access-intro .ui-title { overflow-wrap: anywhere; }
+  .access-actions { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; margin-top: 0.5rem; }
+  .access-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .access-card { display: flex; flex-direction: column; gap: 1.25rem; }
+  .access-card > p { color: var(--text-secondary); line-height: 1.5; }
+  .access-form { display: flex; flex-direction: column; gap: 1.1rem; }
+  .access-error { color: var(--danger); font-weight: 600; font-size: 0.95rem; }
+  .access-select { display: flex; flex-direction: column; gap: 0.4rem; }
+  .access-select > span { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); }
+  .access-fieldset { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .access-fieldset > legend { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); padding: 0; margin-bottom: 0.6rem; }
+  .access-switch { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass); text-align: center; }
+  .access-switch > p { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem; color: var(--text-secondary); }
+
+  .access-areas { display: flex; flex-direction: column; gap: 1.25rem; }
+  .access-areas ul { display: flex; flex-direction: column; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+  .access-areas li { display: flex; align-items: flex-start; gap: 0.9rem; }
+  .access-areas li > span:last-child { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+  .access-areas li span span { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.4; }
+  .access-area-icon {
+    display: grid; place-items: center; flex: none;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--action); color: var(--text-on-action);
+  }
+  .access-area-icon svg { width: 22px; height: 22px; }
+  .access-note { display: flex; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--border-glass); color: var(--text-secondary); font-size: 0.875rem; line-height: 1.45; }
+  .access-note svg { width: 20px; height: 20px; flex: none; color: var(--success-text); }
+
+  .access-code { display: flex; align-items: center; gap: 0.75rem; }
+  .access-code svg { width: 24px; height: 24px; flex: none; color: var(--action-text); }
+  .access-code code { font-family: inherit; font-weight: 700; font-size: clamp(1.05rem, 5vw, 1.4rem); letter-spacing: 0.04em; overflow-wrap: anywhere; color: var(--text-primary); }
+
+  .access-steps { display: flex; flex-direction: column; gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
+  .access-steps li { display: flex; align-items: center; gap: 0.85rem; color: var(--text-primary); line-height: 1.4; }
+  .access-steps li > span {
+    display: grid; place-items: center; flex: none;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--surface-glass-strong); border: 1px solid var(--border-glass);
+    color: var(--action-text); font-weight: 700;
+  }
+  .access-admin { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass); }
+
+  @container app-content (min-width: 560px) {
+    .access-page { padding-inline: 2rem; }
+    .access-actions { flex-direction: row; }
+    .access-actions > * { flex: 1; }
+  }
+  @container app-content (min-width: 1000px) {
+    .access-page { padding: 1.75rem 3rem 3rem; }
+    .access-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+      align-content: center;
+      align-items: center;
+      gap: 4rem;
+      max-width: 1120px;
+    }
+    .access-mascot { --minti-ancho: 13rem; inline-size: 13rem; margin: 0 0 -0.5rem; }
+    .access-page[data-inside-app] .access-layout { align-content: start; padding-top: 2rem; }
+  }
+}

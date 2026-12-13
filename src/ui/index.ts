@@ -12,3 +12,7 @@ export { Tabs } from "./Tabs";
 export type { TabOption } from "./Tabs";
 export { TextField } from "./TextField";
 export { Title } from "./Title";
+export { Segmented } from "./Segmented";
+export type { SegmentedProps } from "./Segmented";
+export { CheckTile } from "./CheckTile";
+export type { CheckTileProps } from "./CheckTile";
