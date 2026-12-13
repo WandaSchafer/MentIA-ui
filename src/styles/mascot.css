@@ -1,0 +1,111 @@
+/* Mascota (Minti): dibujo y gestos traídos de la landing. Los colores del pulpito son propios y no cambian con el tema. */
+@layer components {
+.minti {
+  position: relative;
+  isolation: isolate;
+  inline-size: min(100%, var(--minti-ancho, 18rem));
+  margin-inline: auto;
+  line-height: 0;
+  --minti-x: -25px;
+  --minti-y: 0px;
+  --minti-parpado-normal: var(--minti-parpado-tiempo, 110ms);
+}
+
+.minti::before {
+  content: "";
+  position: absolute;
+  inset-inline: 13%;
+  inset-block-end: 5%;
+  block-size: 11%;
+  background: radial-gradient(ellipse, var(--minti-sombra, #163a35), transparent 70%);
+  opacity: .32;
+}
+
+.minti-personaje { position: relative; display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.minti-pupila { transform: translate(var(--minti-x), var(--minti-y)); }
+.minti-parpado { transform: translateY(-310px); }
+.minti-parpado-inferior { transform: translateY(90px); }
+.minti-ojo-cerrado, .minti-expresion, .minti-correccion, .minti-patita { opacity: 0; }
+.minti-ojo-cerrado, .minti-cejas, .minti-boca-linea {
+  fill: none;
+  stroke: #326d58;
+  stroke-linecap: round;
+  stroke-width: 10;
+}
+.minti-cejas { stroke-width: 15; }
+.minti-patita { transform-origin: 1035px 941px; transform: rotate(12deg); }
+
+.minti[data-pose="mira-centro"] { --minti-x: 0px; }
+.minti[data-pose="mira-derecha"] { --minti-x: 25px; }
+.minti[data-pose="mira-arriba"] { --minti-x: 0px; --minti-y: -21px; }
+.minti[data-pose="mira-abajo"] { --minti-x: 0px; --minti-y: 23px; }
+.minti[data-pose="triste"] { --minti-y: 23px; }
+.minti[data-pose="enojado"] .minti-parpado { transform: translateY(-196px); }
+
+.minti[data-pose="ojos-medio"] .minti-parpado { transform: translateY(-144px); }
+.minti[data-pose="ojos-medio"] .minti-parpado-inferior { transform: translateY(-30px); }
+.minti:is([data-pose="ojos-cerrados"], [data-pose="dormido"], [data-pose="feliz"], [data-pose="festejo"], [data-pose^="saluda-"]) .minti-parpado { transform: none; }
+.minti:is([data-pose="ojos-cerrados"], [data-pose="dormido"]) .minti-ojo-cerrado--relajado,
+.minti:is([data-pose="feliz"], [data-pose="festejo"], [data-pose^="saluda-"]) .minti-ojo-cerrado--feliz { opacity: 1; }
+
+.minti:is([data-pose="feliz"], [data-pose="festejo"], [data-pose="triste"], [data-pose="sorprendido"], [data-pose="dormido"], [data-pose="enojado"], [data-pose^="saluda-"]) .minti-correccion,
+.minti:is([data-pose="feliz"], [data-pose="festejo"], [data-pose^="saluda-"]) .minti-expresion--feliz,
+.minti[data-pose="triste"] .minti-expresion--triste,
+.minti[data-pose="sorprendido"] .minti-expresion--sorprendido,
+.minti[data-pose="enojado"] .minti-expresion--enojado,
+.minti[data-pose="dormido"] .minti-expresion--dormido { opacity: 1; }
+
+.minti[data-pose="sorprendido"] { --minti-y: -8px; }
+.minti[data-pose^="saluda-"] .minti-patita { opacity: 1; }
+.minti[data-pose^="saluda-"] .minti-cuerpo { clip-path: var(--minti-recorte); }
+.minti[data-pose="saluda-1"] .minti-patita { transform: rotate(12deg); }
+.minti[data-pose="saluda-2"] .minti-patita { transform: rotate(-6deg); }
+
+.minti-destellos {
+  opacity: 0;
+  transform-origin: 50% 37%;
+  pointer-events: none;
+}
+
+@keyframes minti-festejo {
+  0% { opacity: 0; transform: scale(.85); }
+  32%, 48% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.09) translateY(-14px); }
+}
+
+@keyframes minti-sonrisa-festejo {
+  0%, 100% { transform: none; }
+  42% { transform: scale(1.14, 1.19); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .minti[data-pose="festejo"] .minti-sonrisa {
+    transform-origin: 750px 672px;
+    animation: minti-sonrisa-festejo 690ms 110ms ease-in-out both;
+  }
+
+  .minti[data-pose="festejo"] .minti-destellos {
+    animation: minti-festejo 900ms 135ms ease-out both;
+  }
+
+  .minti-pupila { transition: transform 230ms ease-out; }
+  .minti-parpado, .minti-parpado-inferior { transition: transform var(--minti-parpado-normal) ease-in-out; }
+  .minti-ojo-cerrado { transition: opacity 20ms ease-out; }
+  .minti-expresion, .minti-correccion { transition: opacity 175ms ease-out; }
+  .minti:is([data-pose="ojos-cerrados"], [data-pose="dormido"]) .minti-ojo-cerrado--relajado,
+  .minti:is([data-pose="feliz"], [data-pose="festejo"], [data-pose^="saluda-"]) .minti-ojo-cerrado--feliz {
+    transition-delay: calc(var(--minti-parpado-normal) * .72);
+  }
+  .minti-patita { transition: transform 300ms ease-in-out; }
+}
+
+.mascot {
+  display: block;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  --minti-sombra: #050b1e;
+}
+[data-theme="light"] .mascot { --minti-sombra: #2b4a80; }
+.result-mascot { margin: -0.5rem auto 0.75rem; }
+}

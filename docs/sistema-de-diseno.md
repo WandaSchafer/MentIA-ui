@@ -48,3 +48,13 @@ Abrir http://localhost:3000/design.html. Tiene un ejemplo de composición tipo I
 ## Transición
 
 Las pantallas actuales todavía usan los nombres anteriores (`brand`, `accent`, `canvas`, `ink`). En `src/index.css` hay un puente que los apunta a los roles nuevos. Ese puente se borra cuando la última pantalla pase a usar `src/ui`.
+
+## Mascota
+
+Minti, el pulpito, está en `src/mascot`. Es el mismo dibujo y el mismo motor de movimiento de la landing (`minti.js` + `minti-base.webp`), pasado a TypeScript y envuelto en el componente `<Mascot>`.
+
+- Reacciones: `feliz` (festeja con salto y destellos), `saludar`, `triste`, `sorprendido`, `dormir`/`despertar` y `mirar(elemento)`. No tiene accesorios ni reacciones nuevas.
+- Modos: `tranquilo` (por defecto en la app: parpadea, mira y se duerme, pero solo cambia de cara cuando se lo piden), `libre` (cambia de emoción sola, como en la landing) y `saludo`.
+- Es decorativa (`aria-hidden`) y con "reducir movimiento" no salta ni se balancea.
+- Dónde aparece por ahora: Inicio (saluda, o festeja si ya cumpliste la meta del día) y el resultado de la sesión (festeja si subiste de nivel, desbloqueaste un logro o acertaste al menos 6 de cada 10; si no, saluda; nunca se pone triste ahí).
+- Los colores del pulpito son propios y no cambian con el tema; solo cambia su sombra.

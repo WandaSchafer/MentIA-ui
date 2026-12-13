@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Mascot, type MascotHandle } from "../../mascot";
 import { ArrowUpRight, Bell, Flame, Moon, Settings, Sun, Zap, ChevronRight } from "lucide-react";
 import { APP_NAME } from "../../brand";
 import { ActionRow, AppBackground, Button, Chip, IconButton, Panel, ProgressBar, ProgressRing, Stat, Tabs, TextField, Title } from "..";
@@ -22,6 +23,7 @@ export function Showcase() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [area, setArea] = useState<"todas" | "memoria" | "atencion" | "trabajo">("todas");
   const [alias, setAlias] = useState("");
+  const mascot = useRef<MascotHandle>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -83,6 +85,21 @@ export function Showcase() {
             <Button block trailing={<ChevronRight />}>Crear cuenta</Button>
           </div>
         </section>
+
+        <Panel as="section" aria-labelledby="mascota" className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+          <Mascot ref={mascot} width="12rem" className="shrink-0" />
+          <div className="flex min-w-0 flex-col gap-3">
+            <h2 id="mascota" className="font-semibold">Mascota</h2>
+            <p className="text-secondary">Las mismas reacciones de la landing. Sola parpadea, sigue el puntero con la mirada y se duerme si nadie toca nada. Tocarla la hace saludar.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="secondary" onClick={() => mascot.current?.feliz()}>Feliz</Button>
+              <Button size="sm" variant="secondary" onClick={() => mascot.current?.saludar()}>Saludar</Button>
+              <Button size="sm" variant="secondary" onClick={() => mascot.current?.sorprendido()}>Sorprendido</Button>
+              <Button size="sm" variant="secondary" onClick={() => mascot.current?.triste()}>Triste</Button>
+              <Button size="sm" variant="secondary" onClick={() => mascot.current?.dormir()}>Dormir</Button>
+            </div>
+          </div>
+        </Panel>
 
         <Panel as="section" aria-labelledby="colores">
           <Title level={3} id="colores" className="mb-4">Colores</Title>
