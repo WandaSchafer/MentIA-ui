@@ -1,16 +1,15 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/components.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
 @layer base {
-  :root {
-    --font-display:
-      "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-
   body {
-    font-family: var(--font-body);
+    font-family: var(--family-body);
+    font-size: var(--text-base-size);
+    background: var(--surface-canvas);
+    color: var(--text-primary);
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
@@ -22,16 +21,18 @@
   h5,
   h6,
   .font-display {
-    font-family: var(--font-display);
+    font-family: var(--family-display);
+    letter-spacing: var(--tracking-display);
   }
 }
 
+/* Clases de las fuentes anteriores: apuntan a las nuevas hasta rehacer cada pantalla. */
 .font-space {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--family-display);
 }
 
 .font-dmsans {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--family-body);
 }
 
 .material-symbols-outlined {
@@ -207,27 +208,20 @@ a:focus-visible {
 .level-path li.locked { background:#64748b08; }
 .flow-page input[type="checkbox"] { accent-color:var(--accent); width:18px; height:18px; flex-shrink:0; cursor:pointer; }
 
-/* One shared cyan accent, with readable foregrounds for each theme. */
+/* Puente con los nombres anteriores (brand, accent, canvas, ink): las pantallas viejas toman la paleta nueva
+   hasta que se rehagan con los componentes de src/ui. */
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
-  --color-canvas: var(--canvas);
   --color-ink: var(--ink);
 }
-:root, [data-theme="light"] {
-  --brand: #22d3ee;
-  --brand-ink: #083344;
-  --accent: #0e7490;
-  --canvas: #f8fafc;
-  --ink: #131b2e;
-}
-[data-theme="dark"] {
-  --brand: #22d3ee;
-  --brand-ink: #083344;
-  --accent: #22d3ee;
-  --canvas: #0f131c;
-  --ink: #dfe2ee;
+:root {
+  --brand: var(--action);
+  --brand-ink: var(--text-on-accent);
+  --accent: var(--action-text);
+  --canvas: var(--surface-canvas);
+  --ink: var(--text-primary);
 }
 .flow-primary { background:var(--brand); color:var(--brand-ink); }
 .session-progress > div { background:var(--brand); }
@@ -393,7 +387,7 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 .game-tile:hover:not(:disabled) { background-color:color-mix(in srgb,var(--brand) 12%,transparent); }
 .game-tile:active:not(:disabled) { transform:scale(.94); }
 .game-tile[aria-pressed="true"] { border-color:var(--accent); background-color:color-mix(in srgb,var(--brand) 30%,transparent); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 55%,transparent); transform:scale(1.04); }
-.game-tile[aria-pressed="true"]::after { content:"✓"; position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:9999px; background:var(--brand); color:var(--brand-ink); font:700 13px/22px var(--font-body); text-align:center; box-shadow:0 1px 4px #0f172a40; }
+.game-tile[aria-pressed="true"]::after { content:"✓"; position:absolute; top:-8px; right:-8px; width:22px; height:22px; border-radius:9999px; background:var(--brand); color:var(--brand-ink); font:700 13px/22px var(--family-body); text-align:center; box-shadow:0 1px 4px #0f172a40; }
 .game-tile:disabled:not([aria-pressed="true"]) { cursor:default; }
 
 /* N-back: cada símbolo entra con una animación y entre uno y otro hay un hueco vacío, así se nota el cambio
