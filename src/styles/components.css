@@ -1,0 +1,169 @@
+/*
+ * Estilos de los componentes base (src/ui). Van en la capa components para que las utilidades de Tailwind
+ * puedan ajustarlos desde cada pantalla.
+ */
+@layer components {
+  /* Fondo: azul noche liso con tres luces difusas (dos azules y una menta muy tenue). */
+  .ui-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--surface-canvas);
+  }
+  .ui-background > span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.55;
+  }
+  .ui-background > span:nth-child(1) { width: 60vmax; height: 60vmax; top: -25vmax; left: -20vmax; background: var(--glow-1); }
+  .ui-background > span:nth-child(2) { width: 50vmax; height: 50vmax; bottom: -25vmax; right: -15vmax; background: var(--glow-2); }
+  .ui-background > span:nth-child(3) { width: 34vmax; height: 34vmax; top: 35%; right: 20%; background: var(--glow-mint); opacity: 0.35; }
+
+  /* Paneles de vidrio y bloques hundidos. */
+  .ui-panel {
+    background: var(--surface-glass);
+    border: 1px solid var(--border-glass);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    color: var(--text-primary);
+  }
+  .ui-panel[data-size="lg"] { border-radius: var(--size-radius-panel); padding: 1.5rem; }
+  .ui-panel[data-size="md"] { border-radius: var(--size-radius-card); padding: 1rem 1.125rem; }
+  .ui-panel[data-tone="strong"] { background: var(--surface-glass-strong); }
+  .ui-panel[data-tone="sunken"] {
+    background: var(--surface-sunken);
+    border-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ui-panel[data-tone="sunken"][data-size="md"] { border-radius: var(--size-radius-cell); }
+
+  /* Botones en píldora. El principal es uno por bloque. */
+  .ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--size-radius-pill);
+    font-family: var(--family-body);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .ui-button:active:not(:disabled) { transform: scale(0.98); }
+  .ui-button[data-block="true"] { display: flex; width: 100%; }
+  .ui-button[data-size="sm"] { min-height: 40px; padding: 0.5rem 1rem; font-size: 0.9rem; }
+  .ui-button[data-variant="primary"] { background: var(--action); color: var(--text-on-accent); }
+  .ui-button[data-variant="primary"]:hover:not(:disabled) { background: var(--action-hover); }
+  .ui-button[data-variant="secondary"] {
+    background: var(--surface-glass);
+    border: 1px solid color-mix(in srgb, var(--text-primary) 28%, transparent);
+    color: var(--text-primary);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+  }
+  .ui-button[data-variant="secondary"]:hover:not(:disabled) { border-color: var(--action-text); }
+  .ui-button[data-variant="ghost"] { background: transparent; color: var(--action-text); }
+  .ui-button[data-variant="ghost"]:hover:not(:disabled) { background: color-mix(in srgb, var(--action) 12%, transparent); }
+  .ui-button svg { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+
+  /* Chips (nivel, racha): píldora azul profundo, ícono menta y número tabular. */
+  .ui-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 34px;
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--size-radius-pill);
+    background: var(--palette-deep);
+    color: var(--palette-shell);
+    font-weight: 600;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ui-chip svg { width: 1.05em; height: 1.05em; color: var(--palette-mint); flex-shrink: 0; }
+
+  /* Barras de progreso: 10 px; normal en sea foam, "cuesta más" en menta y XP con el único degradé. */
+  .ui-progress {
+    height: var(--bar-height);
+    border-radius: var(--size-radius-pill);
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+  .ui-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--progress);
+    transition: width 0.4s ease;
+  }
+  .ui-progress[data-tone="strong"] > span { background: var(--action); }
+  .ui-progress[data-tone="xp"] > span { background: linear-gradient(90deg, var(--progress), var(--action)); }
+
+  /* Pestañas en grupo de píldora; la activa en shell con texto azul profundo. */
+  .ui-tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--size-radius-pill);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-glass);
+  }
+  .ui-tabs > button {
+    min-height: 40px;
+    padding: 0.45rem 1.1rem;
+    border-radius: var(--size-radius-pill);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .ui-tabs > button:hover:not([aria-selected="true"]) { color: var(--text-primary); }
+  .ui-tabs > button[aria-selected="true"] { background: var(--tab-active-bg); color: var(--tab-active-text); }
+
+  /* Formularios: campo azul profundo translúcido, borde fino y foco en verde. */
+  .ui-field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ui-field > label { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); }
+  .ui-field > input {
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    border-radius: var(--size-radius-cell);
+    border: 1px solid var(--border-glass);
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+    font: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ui-field > input::placeholder { color: var(--text-secondary); opacity: 0.8; }
+  .ui-field > input:focus { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 30%, transparent); }
+  .ui-field > input[aria-invalid="true"] { border-color: var(--danger); }
+  .ui-field > .ui-field-hint { font-size: 0.85rem; color: var(--text-secondary); }
+  .ui-field > .ui-field-error { font-size: 0.85rem; color: var(--danger); font-weight: 600; }
+
+  /* Títulos con la fuente de display. */
+  .ui-title { font-family: var(--family-display); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1.15; }
+  .ui-title[data-level="1"] { font-size: clamp(2.1rem, 6vw, 3.4rem); }
+  .ui-title[data-level="2"] { font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  .ui-title[data-level="3"] { font-size: 1.2rem; }
+  .ui-subtitle { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.5; }
+}
+
+.ui-button:focus-visible,
+.ui-tabs > button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button:active:not(:disabled) { transform: none; }
+  .ui-progress > span { transition: none; }
+}

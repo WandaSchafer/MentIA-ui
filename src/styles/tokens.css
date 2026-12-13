@@ -1,0 +1,120 @@
+/*
+ * Tokens del sistema de diseño (guía de diseño, dic 2026).
+ * Paleta principal: azul noche con verde menta como único acento.
+ * La variante azul marino se activa con data-palette="marino" en <html>.
+ * Los nombres de los tokens describen el rol, no el color, para poder ajustar la paleta sin tocar componentes.
+ */
+
+@layer base {
+  :root {
+    /* Paleta principal (azul original) */
+    --palette-deep: #0f1524; /* Azul profundo: texto sobre verde, sombras, fondos hundidos */
+    --palette-night: #161e31; /* Azul noche: fondo de la app */
+    --palette-slate: #2a3352; /* Azul pizarra: superficies */
+    --palette-mist: #46527e; /* Azul bruma: bordes, líneas */
+    --palette-glow: #3a4a8c; /* Azul luz: luces difusas del fondo */
+    --palette-shell: #ede9e6; /* Shell: texto principal */
+    --palette-lavender: #a9aec6; /* Lavanda gris: texto secundario */
+    --palette-seafoam: #c2ccc4; /* Sea foam: barras de progreso, aciertos */
+    --palette-mint: #7fd3ae; /* Verde menta: acento */
+    --palette-mint-dark: #4fa889; /* Menta oscuro: hover y sombras verdes */
+    --palette-error: #c9566a; /* Rojo error */
+
+    /* Roles (lo que usan los componentes) */
+    --surface-canvas: var(--palette-night);
+    --surface-raised: var(--palette-slate);
+    --surface-glass: color-mix(in srgb, var(--palette-mist) 16%, transparent);
+    --surface-glass-strong: color-mix(in srgb, var(--palette-mist) 26%, transparent);
+    --surface-sunken: color-mix(in srgb, var(--palette-deep) 55%, transparent);
+    --border-glass: color-mix(in srgb, var(--palette-shell) 12%, transparent);
+    --border-strong: var(--palette-mist);
+    --text-primary: var(--palette-shell);
+    --text-secondary: var(--palette-lavender);
+    --text-on-accent: var(--palette-deep);
+    --action: var(--palette-mint); /* relleno de lo que se toca o se logra */
+    --action-hover: var(--palette-mint-dark);
+    --action-text: var(--palette-mint); /* acento usado como color de texto o ícono */
+    --progress: var(--palette-seafoam);
+    --danger: var(--palette-error);
+    --glow-1: var(--palette-glow);
+    --glow-2: var(--palette-slate);
+    --glow-mint: color-mix(in srgb, var(--palette-mint) 22%, transparent);
+    --focus-ring: var(--palette-mint);
+    --tab-active-bg: var(--palette-shell);
+    --tab-active-text: var(--palette-deep);
+
+    /* Formas */
+    --size-radius-panel: 28px;
+    --size-radius-card: 18px;
+    --size-radius-cell: 12px;
+    --size-radius-pill: 999px;
+    --blur-glass: 18px;
+    --bar-height: 10px;
+
+    /* Tipografía */
+    --family-display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
+    --family-body: "Onest Variable", "Onest", system-ui, sans-serif;
+    --text-base-size: 17px;
+    --tracking-display: -0.02em;
+  }
+
+  :root[data-palette="marino"] {
+    --palette-deep: #091330;
+    --palette-night: #0f1d3f;
+    --palette-slate: #1b2c58;
+    --palette-mist: #97a6c4;
+    --palette-glow: #2a4690;
+    --palette-lavender: #b0bbd6;
+    /* Con un borde más claro, el vidrio necesita menos opacidad para verse igual. */
+    --surface-glass: color-mix(in srgb, var(--palette-mist) 10%, transparent);
+    --surface-glass-strong: color-mix(in srgb, var(--palette-mist) 18%, transparent);
+  }
+
+  /*
+   * Tema claro: la guía define el oscuro y el claro se deriva de los mismos roles, con contraste AA sobre fondo
+   * claro. Se diseña a la par del oscuro en cada pantalla.
+   */
+  [data-theme="light"] {
+    --surface-canvas: #f3f1ee;
+    --surface-raised: #ffffff;
+    --surface-glass: color-mix(in srgb, #ffffff 72%, transparent);
+    --surface-glass-strong: color-mix(in srgb, #ffffff 88%, transparent);
+    --surface-sunken: color-mix(in srgb, var(--palette-slate) 7%, transparent);
+    --border-glass: color-mix(in srgb, var(--palette-night) 12%, transparent);
+    --border-strong: #b7bccf;
+    --text-primary: var(--palette-night);
+    --text-secondary: #4a5170;
+    --action-text: #2e7a5f;
+    --progress: #8fb5a3;
+    --danger: #b23b52;
+    --glow-1: #c9d3f0;
+    --glow-2: #e3e7f3;
+    --glow-mint: color-mix(in srgb, var(--palette-mint) 30%, transparent);
+    --focus-ring: #2e7a5f;
+    --tab-active-bg: var(--palette-night);
+    --tab-active-text: var(--palette-shell);
+  }
+}
+
+/* Utilidades de Tailwind generadas a partir de los tokens: bg-canvas, text-secondary, border-glass, font-display, etc. */
+@theme inline {
+  --color-canvas: var(--surface-canvas);
+  --color-raised: var(--surface-raised);
+  --color-glass: var(--surface-glass);
+  --color-sunken: var(--surface-sunken);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-on-accent: var(--text-on-accent);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-text: var(--action-text);
+  --color-seafoam: var(--progress);
+  --color-danger: var(--danger);
+  --color-deep: var(--palette-deep);
+  --color-mist: var(--palette-mist);
+  --font-display: var(--family-display);
+  --font-sans: var(--family-body);
+  --radius-panel: var(--size-radius-panel);
+  --radius-card: var(--size-radius-card);
+  --radius-cell: var(--size-radius-cell);
+}
