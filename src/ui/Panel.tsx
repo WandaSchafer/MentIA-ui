@@ -1,9 +1,12 @@
 import React from "react";
 
 export interface PanelProps extends React.HTMLAttributes<HTMLElement> {
-  /** glass: vidrio esmerilado. strong: vidrio más opaco. sunken: bloque hundido dentro de otro panel. */
-  tone?: "glass" | "strong" | "sunken";
-  /** lg: panel grande (28 px). md: tarjeta mediana (18 px) o casilla si es sunken. */
+  /**
+   * glass: vidrio. strong: vidrio más opaco. sunken: bloque hundido dentro de otro panel.
+   * highlight: tarjeta destacada en cobalto. inverse: hoja que contrasta con el fondo.
+   */
+  tone?: "glass" | "strong" | "sunken" | "highlight" | "inverse";
+  /** lg: panel grande. md: tarjeta mediana, o casilla si es sunken. */
   size?: "lg" | "md";
   as?: "div" | "section" | "article" | "aside" | "li";
 }

@@ -1,14 +1,25 @@
 # Sistema de diseño
 
-Base visual de la app nueva, según la guía de diseño (dic 2026): azul noche con verde menta como único acento, paneles de vidrio esmerilado, Unbounded para títulos y Onest para el texto.
+Base visual de la app nueva, tomada de las referencias elegidas por Wanda (dic 2026): pantallas azules con vidrio esmerilado, tarjetas cobalto con números grandes, botones e íconos en círculos y esquinas muy redondeadas. El menta queda solo para logros, aciertos, racha y la mascota.
+
+## Referencias
+
+| Pin | Qué se toma | Dónde |
+| --- | --- | --- |
+| Meditación (grafito con manchas de color) | Título grande con palabra resaltada, dos botones píldora, chips de filtro, plan del día en checklist, filas con play | Inicio |
+| Ciclismo (azul hielo) | Botones redondos, tarjeta azul con número gigante, tarea diaria con porcentaje, selector de números en rueda | Inicio, Preferencias, Resultado |
+| Banco (azul con hoja marino) | Carrusel de tarjetas, acciones en círculos, hoja marino con lista, gráfico de onda con selector de período | Progreso |
+| Fitness (azul oscuro con imagen) | Paneles de vidrio sobre imagen, anillo de progreso, medidor, ingreso en tarjeta de vidrio con flecha | Bienvenida, ingreso, sesión |
+| LingGuang (azul claro y oscuro, objetos 3D de vidrio) | Listas de ajustes con flecha en círculo, botón central destacado en el menú | Perfil, menú |
 
 ## Dónde está
 
-- `src/styles/tokens.css`: paleta y roles. Los componentes usan roles (`--surface-canvas`, `--text-secondary`, `--action`, etc.), nunca hex sueltos.
+- `src/styles/tokens.css`: paleta y roles. Los componentes usan roles (`--surface-canvas`, `--text-secondary`, `--action`, `--success`, etc.), nunca hex sueltos.
 - `src/styles/components.css`: estilos de los componentes base (clases `ui-*`).
-- `src/ui/`: componentes React: `Button`, `Panel`, `Chip`, `ProgressBar`, `Tabs`, `TextField`, `Title`, `AppBackground`.
+- `src/styles/shell.css`: encabezado, menú y secciones de la estructura de la app.
+- `src/ui/`: `Button`, `IconButton`, `Panel`, `Chip`, `ProgressBar`, `ProgressRing`, `Stat`, `ActionRow`, `Tabs`, `TextField`, `Title` y `AppBackground`.
 - `src/brand.ts`: nombre de la app en un solo lugar (la marca va a cambiar).
-- Las fuentes se sirven desde el propio build con `@fontsource-variable` (no dependen de Google Fonts).
+- Fuente: Onest para todo, servida desde el build con `@fontsource-variable`.
 
 ## Revisar los componentes
 
@@ -16,23 +27,24 @@ Base visual de la app nueva, según la guía de diseño (dic 2026): azul noche c
 npm run dev
 ```
 
-Abrir http://localhost:3000/design.html. Tiene selectores para comparar la paleta azul noche con la variante azul marino, y el tema oscuro con el claro. Esta página no entra en el build de producción.
+Abrir http://localhost:3000/design.html. Tiene un ejemplo de composición tipo Inicio y el botón para pasar de oscuro a claro. Esta página no entra en el build de producción.
 
-## Paletas y temas
+## Temas
 
-- Paleta principal: azul noche (`#161E31`) con menta (`#7FD3AE`).
-- Variante azul marino: `data-palette="marino"` en `<html>`. Cambia solo los azules; claros y verde quedan iguales.
-- Tema claro: se mantiene como opción junto al oscuro y se diseña a la par en cada pantalla. Usa los mismos roles, con contraste AA sobre fondo claro.
+- Oscuro: fondo marino con luces azules difusas.
+- Claro: fondo hielo con vidrio blanco.
+- Los dos se diseñan a la par en cada pantalla.
 
 ## Reglas de uso
 
-- Un solo acento: el menta marca lo que se toca o se logra (botón principal, racha, aciertos). No decora.
-- Un botón principal por bloque. El resto, secundario o de texto.
-- Texto en `--text-primary` o `--text-secondary`; sobre el menta, `--text-on-accent`.
-- Para texto o íconos en acento usar `--action-text`, que en el tema claro se oscurece para mantener contraste.
-- Barras de progreso: `default` en sea foam, `strong` en menta para lo que cuesta más, `xp` con el único degradé.
+- Cobalto (`--action`) para lo que se toca y lo destacado. Un botón principal por bloque.
+- Menta (`--success`) solo para lo que se logra: aciertos, racha, logros, meta cumplida.
+- Tarjeta destacada (`Panel tone="highlight"`) para el dato principal de la pantalla, con un número grande (`Stat`).
+- Hoja (`Panel tone="inverse"`) para listas o datos que tienen que contrastar con el fondo.
+- Para texto o íconos en acento usar `--action-text`, que se ajusta al tema para mantener contraste.
+- En un título se puede resaltar una palabra con `<mark>`.
 - Títulos con mayúsculas y minúsculas normales, sin etiquetas en mayúsculas sostenidas.
 
 ## Transición
 
-Las pantallas actuales todavía usan los nombres anteriores (`brand`, `accent`, `canvas`, `ink`). Al final de `src/index.css` hay un puente que los apunta a los roles nuevos, así toda la app ya toma la paleta y las fuentes. Ese puente se borra cuando la última pantalla pase a usar `src/ui`.
+Las pantallas actuales todavía usan los nombres anteriores (`brand`, `accent`, `canvas`, `ink`). En `src/index.css` hay un puente que los apunta a los roles nuevos. Ese puente se borra cuando la última pantalla pase a usar `src/ui`.

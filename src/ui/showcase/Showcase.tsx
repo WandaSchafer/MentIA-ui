@@ -1,108 +1,102 @@
 import { useEffect, useState } from "react";
-import { Flame, Zap, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Bell, Flame, Moon, Settings, Sun, Zap, ChevronRight } from "lucide-react";
 import { APP_NAME } from "../../brand";
-import { AppBackground, Button, Chip, Panel, ProgressBar, Tabs, TextField, Title } from "..";
+import { ActionRow, AppBackground, Button, Chip, IconButton, Panel, ProgressBar, ProgressRing, Stat, Tabs, TextField, Title } from "..";
 
-type Palette = "azul" | "marino";
 type Theme = "dark" | "light";
 
 const swatches = [
   ["Fondo", "--surface-canvas"],
   ["Superficie", "--surface-raised"],
-  ["Borde", "--border-strong"],
+  ["Hoja", "--surface-inverse"],
   ["Texto", "--text-primary"],
   ["Texto secundario", "--text-secondary"],
+  ["Acción (cobalto)", "--action"],
+  ["Acción hover", "--action-hover"],
   ["Progreso", "--progress"],
-  ["Acento", "--action"],
-  ["Acento hover", "--action-hover"],
+  ["Logros (menta)", "--success"],
   ["Error", "--danger"],
 ] as const;
 
 export function Showcase() {
-  const [palette, setPalette] = useState<Palette>("azul");
   const [theme, setTheme] = useState<Theme>("dark");
-  const [tab, setTab] = useState<"semana" | "mes" | "total">("semana");
+  const [area, setArea] = useState<"todas" | "memoria" | "atencion" | "trabajo">("todas");
   const [alias, setAlias] = useState("");
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    if (palette === "marino") root.dataset.palette = "marino";
-    else delete root.dataset.palette;
-  }, [palette, theme]);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   return (
-    <main className="min-h-dvh px-5 py-10 text-primary">
+    <main className="min-h-dvh px-5 py-8 text-primary">
       <AppBackground />
-      <div className="mx-auto flex max-w-4xl flex-col gap-8">
-        <header className="flex flex-col gap-3">
-          <Title level={1}>Sistema de diseño</Title>
-          <p className="ui-subtitle">Tokens y componentes base de {APP_NAME}. Esta página es solo para revisar.</p>
-          <div className="flex flex-wrap gap-3">
-            <Tabs label="Paleta" value={palette} onChange={setPalette} options={[{ value: "azul", label: "Azul noche" }, { value: "marino", label: "Azul marino" }]} />
-            <Tabs label="Tema" value={theme} onChange={setTheme} options={[{ value: "dark", label: "Oscuro" }, { value: "light", label: "Claro" }]} />
+      <div className="mx-auto flex max-w-5xl flex-col gap-8">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Title level={1}>Sistema de <mark>diseño</mark></Title>
+            <p className="ui-subtitle mt-2">Componentes base de {APP_NAME}, a partir de las referencias. Página solo para revisar.</p>
           </div>
+          <IconButton label={theme === "dark" ? "Pasar a tema claro" : "Pasar a tema oscuro"} icon={theme === "dark" ? <Sun /> : <Moon />} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} />
         </header>
+
+        {/* Ejemplo de composición tipo Inicio, con piezas de las referencias. */}
+        <section aria-labelledby="ejemplo" className="grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_1fr]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <div className="flex items-center justify-between">
+              <h2 id="ejemplo" className="ui-title" data-level="2">Hola, Wanda</h2>
+              <div className="flex gap-2">
+                <IconButton label="Avisos" icon={<Bell />} />
+                <IconButton label="Ajustes" icon={<Settings />} />
+              </div>
+            </div>
+            <Tabs label="Área" value={area} onChange={setArea} options={[{ value: "todas", label: "Todas" }, { value: "memoria", label: "Memoria" }, { value: "atencion", label: "Atención" }, { value: "trabajo", label: "Memoria de trabajo" }]} />
+            <Panel tone="highlight" className="flex items-end justify-between gap-4">
+              <div className="flex flex-col gap-6">
+                <p className="text-secondary">Meta del día</p>
+                <Stat value="2" unit="/3" label="sesiones hechas" />
+              </div>
+              <ProgressRing value={66} label="Meta del día" size={104} tone="success" />
+            </Panel>
+            <div className="grid grid-cols-2 gap-4">
+              <Panel size="md" className="flex flex-col gap-4">
+                <Chip icon={<Flame />} tone="success" label="Racha de 12 días">12 días</Chip>
+                <Stat size="md" value="8" label="Nivel" />
+                <ProgressBar tone="xp" label="XP del nivel 8" value={160} max={300} valueText="160 de 300 XP" />
+              </Panel>
+              <Panel size="md" tone="inverse" className="flex flex-col justify-between gap-4">
+                <p className="font-semibold">Tu evolución</p>
+                <Stat size="md" value="+12" unit="%" />
+                <p className="text-sm text-secondary">vs. tu semana anterior</p>
+              </Panel>
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            <h3 className="ui-title" data-level="3">Para hoy</h3>
+            <ActionRow title="Secuencia inversa" meta={["Memoria de trabajo", "3 min"]} />
+            <ActionRow title="Color y palabra" meta={["Atención", "2 min"]} />
+            <ActionRow title="Cuadrícula" meta={["Memoria", "3 min"]} tone="inverse" />
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              <Button variant="secondary" block>Ver juegos</Button>
+              <Button block icon={<Zap aria-hidden="true" />}>Entrenar</Button>
+            </div>
+            <Button variant="secondary" block trailing={<ArrowUpRight />}>Ingresar</Button>
+            <Button block trailing={<ChevronRight />}>Crear cuenta</Button>
+          </div>
+        </section>
 
         <Panel as="section" aria-labelledby="colores">
           <Title level={3} id="colores" className="mb-4">Colores</Title>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {swatches.map(([name, token]) => (
               <li key={token} className="flex items-center gap-3">
-                <span className="h-10 w-10 shrink-0 rounded-cell border border-white/15" style={{ background: `var(${token})` }} />
-                <span className="text-sm">
-                  {name}
-                  <br />
-                  <code className="text-secondary">{token}</code>
-                </span>
+                <span className="h-10 w-10 shrink-0 rounded-full border border-white/20" style={{ background: `var(${token})` }} />
+                <span className="text-sm">{name}<br /><code className="text-secondary text-xs">{token}</code></span>
               </li>
             ))}
           </ul>
         </Panel>
 
-        <Panel as="section" aria-labelledby="tipografia">
-          <Title level={3} id="tipografia" className="mb-4">Tipografía</Title>
-          <Title level={1}>Entrená tu mente</Title>
-          <Title level={2} className="mt-2">Tres áreas, muchos juegos</Title>
-          <p className="mt-3">Texto base en Onest a 17 px. Frases cortas, con voseo y verbos concretos.</p>
-          <p className="ui-subtitle mt-1">Bajada en texto secundario.</p>
-        </Panel>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          <Panel as="section" aria-labelledby="botones">
-            <Title level={3} id="botones" className="mb-4">Botones</Title>
-            <div className="flex flex-col gap-3">
-              <Button block icon={<ArrowRight aria-hidden="true" />}>Empezar a entrenar</Button>
-              <Button block variant="secondary">Ver mi progreso</Button>
-              <Button variant="ghost">Saltear por ahora</Button>
-              <Button block disabled>Deshabilitado</Button>
-            </div>
-          </Panel>
-
-          <Panel as="section" aria-labelledby="chips">
-            <Title level={3} id="chips" className="mb-4">Chips y progreso</Title>
-            <div className="flex flex-wrap gap-2">
-              <Chip icon={<Flame />} label="Racha de 12 días">12</Chip>
-              <Chip icon={<Zap />} label="Nivel 8">Nivel 8</Chip>
-            </div>
-            <div className="mt-5 flex flex-col gap-4">
-              <div>
-                <p className="mb-2 text-sm text-secondary">Te faltan 140 XP para el nivel 9</p>
-                <ProgressBar tone="xp" label="XP del nivel 8" value={160} max={300} valueText="160 de 300 XP" />
-              </div>
-              <div>
-                <p className="mb-2 text-sm text-secondary">Memoria</p>
-                <ProgressBar label="Aciertos en memoria" value={78} />
-              </div>
-              <div>
-                <p className="mb-2 text-sm text-secondary">Memoria de trabajo (te cuesta más)</p>
-                <ProgressBar tone="strong" label="Aciertos en memoria de trabajo" value={44} />
-              </div>
-            </div>
-          </Panel>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           <Panel as="section" aria-labelledby="formularios">
             <Title level={3} id="formularios" className="mb-4">Formularios</Title>
             <div className="flex flex-col gap-4">
@@ -110,18 +104,20 @@ export function Showcase() {
               <TextField label="Contraseña" type="password" defaultValue="123" error="Tiene que tener al menos 8 caracteres." />
             </div>
           </Panel>
-
-          <Panel as="section" aria-labelledby="paneles">
-            <Title level={3} id="paneles" className="mb-4">Paneles y pestañas</Title>
-            <Tabs label="Período" value={tab} onChange={setTab} options={[{ value: "semana", label: "Semana" }, { value: "mes", label: "Mes" }, { value: "total", label: "Total" }]} />
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {["5 sesiones", "11 min", "Nivel 6"].map((text) => (
-                <Panel key={text} tone="sunken" size="md" className="text-center text-sm font-semibold">{text}</Panel>
-              ))}
+          <Panel as="section" aria-labelledby="botones">
+            <Title level={3} id="botones" className="mb-4">Botones y anillos</Title>
+            <div className="flex flex-wrap items-center gap-3">
+              <IconButton label="Entrenar" icon={<Zap />} variant="action" size="lg" />
+              <IconButton label="Avisos" icon={<Bell />} />
+              <IconButton label="Ajustes" icon={<Settings />} size="sm" />
+              <Button variant="ghost">Saltear por ahora</Button>
+              <Button disabled>Deshabilitado</Button>
             </div>
-            <Panel tone="strong" size="md" className="mt-4">
-              <p className="text-sm">Tarjeta mediana de vidrio más opaco.</p>
-            </Panel>
+            <div className="mt-5 flex items-center gap-5">
+              <ProgressRing value={50} label="Progreso de la sesión" size={88} />
+              <ProgressRing value={80} label="Aciertos" size={88} tone="success" />
+              <div className="flex-1"><ProgressBar label="Aciertos en memoria" value={78} /></div>
+            </div>
           </Panel>
         </div>
       </div>

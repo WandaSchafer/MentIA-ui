@@ -1,13 +1,11 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from "react";
+import { ChartNoAxesCombined, Flame, Moon, Sun, SunMoon, UserRound, Zap } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { useJourney } from "../context/JourneyContext";
 import { useTheme } from "../context/ThemeContext";
 import type { ScreenTab } from "../types";
+import { APP_NAME } from "../brand";
+import { Chip, IconButton } from "../ui";
 import { BrandLogo } from "./BrandLogo";
 
 /** Nombre de cada pantalla en el header; las de la navegación usan la misma etiqueta que la navegación. */
@@ -26,58 +24,42 @@ const sections: Partial<Record<ScreenTab, string>> = {
 };
 
 const themeLabels = { light: "claro", dark: "oscuro", system: "del sistema" } as const;
+const ThemeIcon = { light: Sun, dark: Moon, system: SunMoon } as const;
 
 /**
- * Header único de las pantallas con sesión iniciada: marca y sección a la izquierda; tema, panel admin (solo
- * admins) y perfil a la derecha, siempre en el mismo lugar. Las acciones propias de una pantalla van en la pantalla.
+ * Header único de las pantallas con sesión iniciada: marca y sección a la izquierda; racha, nivel, tema, panel
+ * admin (solo admins) y perfil a la derecha, siempre en el mismo lugar.
  */
 export const Header: React.FC = () => {
   const { currentTab, setCurrentTab, userStats } = useApp();
   const { isAdmin } = useJourney();
   const { theme, toggleTheme } = useTheme();
   const section = sections[currentTab];
-  const iconButton = "w-9 h-9 flex items-center justify-center rounded-full text-slate-600 dark:text-[#dfe2ee] hover:bg-black/5 dark:hover:bg-white/10 transition-colors";
+  const Icon = ThemeIcon[theme];
 
   return (
-    <header className="sticky top-0 w-full z-40 bg-white/90 dark:bg-[#0f131c]/85 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/[0.06] transition-colors">
-      <div className="h-16 px-4 flex items-center justify-between w-full mx-auto">
-        <button
-          onClick={() => setCurrentTab("inicio")}
-          aria-label="Ir al inicio"
-          className="flex items-center gap-2 cursor-pointer select-none"
-        >
+    <header className="app-header">
+      <div className="app-header-bar">
+        <button onClick={() => setCurrentTab("inicio")} aria-label="Ir al inicio" className="app-header-brand">
           <BrandLogo size="sm" />
-          <span className="flex flex-col items-start">
-            <span className="font-space font-bold text-[18px] text-accent leading-none tracking-tight">MentIA</span>
-            {section && (
-              <span className="font-space text-[10px] uppercase tracking-wider text-slate-500 dark:text-[#869397] font-semibold leading-none mt-0.5">
-                {section}
-              </span>
-            )}
+          <span className="app-header-brand-text flex flex-col items-start min-w-0">
+            <span className="font-display font-semibold text-[17px] leading-none">{APP_NAME}</span>
+            {section && <span className="text-[13px] text-secondary leading-none mt-1">{section}</span>}
           </span>
         </button>
 
-        <div className="flex items-center gap-1.5">
-          <button onClick={toggleTheme} aria-label={`Cambiar tema (ahora: ${themeLabels[theme]})`} title="Cambiar tema" className={iconButton}>
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-              {theme === "dark" ? "dark_mode" : theme === "light" ? "light_mode" : "brightness_auto"}
-            </span>
-          </button>
+        <div className="flex items-center gap-2">
+          <div className="app-header-chips">
+            <Chip icon={<Flame />} tone="success" label={`Racha de ${userStats.streakDays} ${userStats.streakDays === 1 ? "día" : "días"}`}>{userStats.streakDays}</Chip>
+            <Chip icon={<Zap />} label={`Nivel ${userStats.level}`}>{userStats.level}</Chip>
+          </div>
+          <IconButton onClick={toggleTheme} label={`Cambiar tema (ahora: ${themeLabels[theme]})`} title="Cambiar tema" icon={<Icon />} />
           {isAdmin && (
-            <button onClick={() => setCurrentTab("admin")} aria-label="Panel admin" title="Panel admin"
-              aria-current={currentTab === "admin" ? "page" : undefined}
-              className={`${iconButton} ${currentTab === "admin" ? "bg-brand/15 text-accent!" : ""}`}>
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">insights</span>
-            </button>
+            <IconButton onClick={() => setCurrentTab("admin")} label="Panel admin"
+              aria-current={currentTab === "admin" ? "page" : undefined} icon={<ChartNoAxesCombined />} />
           )}
-          <button
-            onClick={() => setCurrentTab("perfil")}
-            aria-label="Ir a mi perfil"
-            className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand to-indigo-600 dark:from-brand dark:to-brand flex items-center justify-center text-brand-ink shadow-sm ml-1 hover:ring-2 hover:ring-brand transition-all active:scale-95"
-            title={userStats.username}
-          >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person</span>
-          </button>
+          <IconButton onClick={() => setCurrentTab("perfil")} label="Ir a mi perfil" title={userStats.username} variant="action"
+            aria-current={currentTab === "perfil" ? "page" : undefined} icon={<UserRound />} />
         </div>
       </div>
     </header>

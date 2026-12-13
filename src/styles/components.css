@@ -3,7 +3,7 @@
  * puedan ajustarlos desde cada pantalla.
  */
 @layer components {
-  /* Fondo: azul noche liso con tres luces difusas (dos azules y una menta muy tenue). */
+  /* Fondo: color de base con tres manchas de luz difusas, como en las referencias. */
   .ui-background {
     position: fixed;
     inset: 0;
@@ -12,17 +12,12 @@
     pointer-events: none;
     background: var(--surface-canvas);
   }
-  .ui-background > span {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.55;
-  }
-  .ui-background > span:nth-child(1) { width: 60vmax; height: 60vmax; top: -25vmax; left: -20vmax; background: var(--glow-1); }
-  .ui-background > span:nth-child(2) { width: 50vmax; height: 50vmax; bottom: -25vmax; right: -15vmax; background: var(--glow-2); }
-  .ui-background > span:nth-child(3) { width: 34vmax; height: 34vmax; top: 35%; right: 20%; background: var(--glow-mint); opacity: 0.35; }
+  .ui-background > span { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.7; }
+  .ui-background > span:nth-child(1) { width: 55vmax; height: 55vmax; top: -22vmax; left: -18vmax; background: var(--glow-1); }
+  .ui-background > span:nth-child(2) { width: 50vmax; height: 50vmax; bottom: -24vmax; right: -14vmax; background: var(--glow-2); }
+  .ui-background > span:nth-child(3) { width: 30vmax; height: 30vmax; top: 30%; right: 12%; background: var(--glow-3); opacity: 0.45; }
 
-  /* Paneles de vidrio y bloques hundidos. */
+  /* Paneles. */
   .ui-panel {
     background: var(--surface-glass);
     border: 1px solid var(--border-glass);
@@ -31,27 +26,32 @@
     color: var(--text-primary);
   }
   .ui-panel[data-size="lg"] { border-radius: var(--size-radius-panel); padding: 1.5rem; }
-  .ui-panel[data-size="md"] { border-radius: var(--size-radius-card); padding: 1rem 1.125rem; }
+  .ui-panel[data-size="md"] { border-radius: var(--size-radius-card); padding: 1.125rem; }
   .ui-panel[data-tone="strong"] { background: var(--surface-glass-strong); }
-  .ui-panel[data-tone="sunken"] {
-    background: var(--surface-sunken);
-    border-color: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  .ui-panel[data-tone="sunken"] { background: var(--surface-sunken); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .ui-panel[data-tone="sunken"][data-size="md"] { border-radius: var(--size-radius-cell); }
+  /* Tarjeta destacada en cobalto (la "tarjeta azul" de las referencias). */
+  .ui-panel[data-tone="highlight"] {
+    --text-primary: var(--palette-white);
+    --text-secondary: color-mix(in srgb, var(--palette-white) 82%, transparent);
+    background: var(--highlight-gradient);
+    border-color: transparent;
+    color: var(--text-primary);
+  }
+  /* Hoja que contrasta con el fondo (marino en claro, hielo en oscuro). */
+  .ui-panel[data-tone="inverse"] { background: var(--surface-inverse); border-color: transparent; color: var(--text-on-inverse); --text-primary: var(--text-on-inverse); --text-secondary: color-mix(in srgb, var(--text-on-inverse) 72%, transparent); }
 
   /* Botones en píldora. El principal es uno por bloque. */
   .ui-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 48px;
-    padding: 0.75rem 1.5rem;
+    gap: 0.6rem;
+    min-height: 52px;
+    padding: 0.75rem 1.6rem;
     border-radius: var(--size-radius-pill);
     font-family: var(--family-body);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1rem;
     line-height: 1.2;
     cursor: pointer;
@@ -59,83 +59,172 @@
   }
   .ui-button:active:not(:disabled) { transform: scale(0.98); }
   .ui-button[data-block="true"] { display: flex; width: 100%; }
-  .ui-button[data-size="sm"] { min-height: 40px; padding: 0.5rem 1rem; font-size: 0.9rem; }
-  .ui-button[data-variant="primary"] { background: var(--action); color: var(--text-on-accent); }
+  .ui-button[data-size="sm"] { min-height: 40px; padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+  .ui-button[data-variant="primary"] { background: var(--action); color: var(--text-on-action); }
   .ui-button[data-variant="primary"]:hover:not(:disabled) { background: var(--action-hover); }
   .ui-button[data-variant="secondary"] {
-    background: var(--surface-glass);
-    border: 1px solid color-mix(in srgb, var(--text-primary) 28%, transparent);
+    background: var(--surface-glass-strong);
+    border: 1px solid var(--border-glass);
     color: var(--text-primary);
     -webkit-backdrop-filter: blur(var(--blur-glass));
     backdrop-filter: blur(var(--blur-glass));
   }
   .ui-button[data-variant="secondary"]:hover:not(:disabled) { border-color: var(--action-text); }
   .ui-button[data-variant="ghost"] { background: transparent; color: var(--action-text); }
-  .ui-button[data-variant="ghost"]:hover:not(:disabled) { background: color-mix(in srgb, var(--action) 12%, transparent); }
+  .ui-button[data-variant="ghost"]:hover:not(:disabled) { background: color-mix(in srgb, var(--action) 14%, transparent); }
   .ui-button svg { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+  /* Botón con flecha en círculo al final (referencia de ingreso). */
+  .ui-button[data-trailing="true"] { padding-right: 0.4rem; justify-content: space-between; }
+  .ui-button-trailing {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--palette-white) 22%, transparent);
+  }
+  .ui-button[data-variant="secondary"] .ui-button-trailing { background: var(--action); color: var(--text-on-action); }
 
-  /* Chips (nivel, racha): píldora azul profundo, ícono menta y número tabular. */
+  /* Botón redondo solo con ícono. */
+  .ui-icon-button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--surface-glass-strong);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+  .ui-icon-button svg { width: 20px; height: 20px; }
+  .ui-icon-button:hover:not(:disabled) { border-color: var(--action-text); }
+  .ui-icon-button:active:not(:disabled) { transform: scale(0.95); }
+  .ui-icon-button[data-variant="action"] { background: var(--action); color: var(--text-on-action); border-color: transparent; }
+  .ui-icon-button[data-variant="action"]:hover:not(:disabled) { background: var(--action-hover); }
+  .ui-icon-button[data-size="sm"] { width: 36px; height: 36px; }
+  .ui-icon-button[data-size="sm"] svg { width: 17px; height: 17px; }
+  .ui-icon-button[data-size="lg"] { width: 60px; height: 60px; }
+  .ui-icon-button[data-size="lg"] svg { width: 26px; height: 26px; }
+
+  /* Chips. */
   .ui-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     min-height: 34px;
-    padding: 0.35rem 0.8rem;
+    padding: 0.35rem 0.85rem;
     border-radius: var(--size-radius-pill);
-    background: var(--palette-deep);
-    color: var(--palette-shell);
+    background: var(--surface-glass-strong);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
     font-weight: 600;
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .ui-chip svg { width: 1.05em; height: 1.05em; color: var(--palette-mint); flex-shrink: 0; }
+  .ui-chip svg { width: 1.05em; height: 1.05em; color: var(--action-text); flex-shrink: 0; }
+  .ui-chip[data-tone="success"] svg { color: var(--success-text); }
 
-  /* Barras de progreso: 10 px; normal en sea foam, "cuesta más" en menta y XP con el único degradé. */
-  .ui-progress {
-    height: var(--bar-height);
+  /* Barras de progreso. */
+  .ui-progress { height: var(--bar-height); border-radius: var(--size-radius-pill); background: var(--surface-sunken); overflow: hidden; }
+  .ui-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--progress); transition: width 0.4s ease; }
+  .ui-progress[data-tone="success"] > span { background: var(--success); }
+  .ui-progress[data-tone="xp"] > span { background: linear-gradient(90deg, var(--palette-sky), var(--palette-mint)); }
+
+  /* Anillo de progreso. */
+  .ui-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ui-ring > svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ui-ring-track { stroke: var(--surface-sunken); }
+  .ui-ring-value { stroke: var(--progress); transition: stroke-dashoffset 0.5s ease; }
+  .ui-ring[data-tone="success"] .ui-ring-value { stroke: var(--success); }
+  .ui-ring-label { position: relative; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+  /* Número grande protagonista con su unidad y etiqueta. */
+  .ui-stat { display: flex; flex-direction: column; gap: 0.25rem; }
+  .ui-stat-value { font-family: var(--family-display); font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1; font-variant-numeric: tabular-nums; }
+  .ui-stat[data-size="lg"] .ui-stat-value { font-size: clamp(2.8rem, 9vw, 4rem); }
+  .ui-stat[data-size="md"] .ui-stat-value { font-size: 2rem; }
+  .ui-stat-unit { font-size: 0.45em; font-weight: 600; margin-left: 0.15em; letter-spacing: 0; }
+  .ui-stat-label { font-size: 0.9rem; color: var(--text-secondary); }
+
+  /* Fila de acción con botón redondo al final (lista de sesiones o juegos). */
+  .ui-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 0.85rem 0.85rem 1.1rem;
+    border-radius: var(--size-radius-card);
+    background: var(--surface-glass);
+    border: 1px solid var(--border-glass);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .ui-row:hover:not(:disabled) { border-color: var(--action-text); }
+  .ui-row[data-tone="inverse"] { background: var(--surface-inverse); color: var(--text-on-inverse); border-color: transparent; }
+  .ui-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .ui-row-title { font-weight: 600; font-size: 1rem; }
+  .ui-row-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .ui-row-meta > span {
+    padding: 0.15rem 0.6rem;
     border-radius: var(--size-radius-pill);
-    background: var(--surface-sunken);
-    overflow: hidden;
+    font-size: 0.78rem;
+    font-weight: 500;
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   }
-  .ui-progress > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--progress);
-    transition: width 0.4s ease;
+  .ui-row-action {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--action);
+    color: var(--text-on-action);
   }
-  .ui-progress[data-tone="strong"] > span { background: var(--action); }
-  .ui-progress[data-tone="xp"] > span { background: linear-gradient(90deg, var(--progress), var(--action)); }
+  .ui-row-action svg { width: 18px; height: 18px; }
 
-  /* Pestañas en grupo de píldora; la activa en shell con texto azul profundo. */
+  /* Pestañas en grupo de píldora; la activa en cobalto. */
   .ui-tabs {
     display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    gap: 0.35rem;
+    padding: 0.3rem;
     border-radius: var(--size-radius-pill);
-    background: var(--surface-sunken);
+    background: var(--surface-glass);
     border: 1px solid var(--border-glass);
   }
   .ui-tabs > button {
     min-height: 40px;
-    padding: 0.45rem 1.1rem;
+    padding: 0.45rem 1.15rem;
     border-radius: var(--size-radius-pill);
     color: var(--text-secondary);
     font-weight: 600;
     font-size: 0.95rem;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
   .ui-tabs > button:hover:not([aria-selected="true"]) { color: var(--text-primary); }
   .ui-tabs > button[aria-selected="true"] { background: var(--tab-active-bg); color: var(--tab-active-text); }
 
-  /* Formularios: campo azul profundo translúcido, borde fino y foco en verde. */
+  /* Formularios. */
   .ui-field { display: flex; flex-direction: column; gap: 0.4rem; }
   .ui-field > label { font-weight: 600; font-size: 0.95rem; color: var(--text-primary); }
   .ui-field > input {
-    min-height: 48px;
-    padding: 0.75rem 1rem;
+    min-height: 52px;
+    padding: 0.75rem 1.1rem;
     border-radius: var(--size-radius-cell);
     border: 1px solid var(--border-glass);
     background: var(--surface-sunken);
@@ -149,21 +238,26 @@
   .ui-field > .ui-field-hint { font-size: 0.85rem; color: var(--text-secondary); }
   .ui-field > .ui-field-error { font-size: 0.85rem; color: var(--danger); font-weight: 600; }
 
-  /* Títulos con la fuente de display. */
-  .ui-title { font-family: var(--family-display); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1.15; }
-  .ui-title[data-level="1"] { font-size: clamp(2.1rem, 6vw, 3.4rem); }
-  .ui-title[data-level="2"] { font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  /* Títulos: grandes y apretados, con una palabra resaltable (<mark>). */
+  .ui-title { font-family: var(--family-display); font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1.1; }
+  .ui-title[data-level="1"] { font-size: clamp(2.2rem, 7vw, 3.6rem); }
+  .ui-title[data-level="2"] { font-size: clamp(1.6rem, 4.5vw, 2.3rem); }
   .ui-title[data-level="3"] { font-size: 1.2rem; }
+  .ui-title mark { background: none; color: var(--action-text); }
   .ui-subtitle { font-size: 1.05rem; color: var(--text-secondary); line-height: 1.5; }
 }
 
 .ui-button:focus-visible,
+.ui-icon-button:focus-visible,
+.ui-row:focus-visible,
 .ui-tabs > button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-button:active:not(:disabled) { transform: none; }
-  .ui-progress > span { transition: none; }
+  .ui-button:active:not(:disabled),
+  .ui-icon-button:active:not(:disabled) { transform: none; }
+  .ui-progress > span,
+  .ui-ring-value { transition: none; }
 }

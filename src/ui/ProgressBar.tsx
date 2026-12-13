@@ -1,8 +1,8 @@
 export interface ProgressBarProps {
   value: number;
   max?: number;
-  /** default: sea foam. strong: menta, para lo que cuesta más. xp: degradé de sea foam a menta. */
-  tone?: "default" | "strong" | "xp";
+  /** default: azul. success: menta, para aciertos y logros. xp: degradé de azul a menta. */
+  tone?: "default" | "success" | "xp";
   /** Nombre accesible de la barra. */
   label: string;
   /** Texto que se lee en lugar del porcentaje, por ejemplo "140 de 300 XP". */

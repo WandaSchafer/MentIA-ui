@@ -14,6 +14,7 @@ Object.defineProperty(window, "matchMedia", {
 });
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, "", "/");
   localStorage.clear();
   vi.useRealTimers();
 });
