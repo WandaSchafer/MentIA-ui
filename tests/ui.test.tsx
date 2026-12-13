@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { ActionRow, Button, Chip, IconButton, Panel, ProgressBar, ProgressRing, Stat, Tabs, TextField, Title } from "../src/ui";
+import { ActionRow, Button, CheckTile, Chip, IconButton, Panel, ProgressBar, ProgressRing, Segmented, Stat, Tabs, TextField, Title } from "../src/ui";
 
 describe("componentes base", () => {
   it("Button es principal por defecto y no envía formularios salvo que se pida", async () => {
@@ -129,5 +129,24 @@ describe("componentes de las referencias", () => {
   it("Button con ícono final lo deja fuera del nombre accesible", () => {
     render(<Button trailing={<svg />}>Ingresar</Button>);
     expect(screen.getByRole("button", { name: "Ingresar" })).toHaveAttribute("data-trailing", "true");
+  });
+
+  it("Segmented es un grupo de radios con leyenda y cambia la opción", async () => {
+    function Demo() {
+      const [value, setValue] = useState<"a" | "b">("a");
+      return <Segmented label="Rango" options={["a", "b"] as const} value={value} onChange={setValue} />;
+    }
+    render(<Demo />);
+    expect(screen.getByRole("group", { name: "Rango" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "a" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "b" }));
+    expect(screen.getByRole("radio", { name: "b" })).toBeChecked();
+  });
+
+  it("CheckTile es una casilla nativa con su título como nombre", async () => {
+    const onChange = vi.fn();
+    render(<CheckTile title="Memoria" description="Secuencias" checked={false} onChange={onChange} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: /Memoria/ }));
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 });

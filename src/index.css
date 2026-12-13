@@ -4,6 +4,7 @@
 @import "./styles/shell.css";
 @import "./styles/home.css";
 @import "./styles/mascot.css";
+@import "./styles/access.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
@@ -165,20 +166,6 @@ a:focus-visible {
 /* Theme tokens also cover open menus, metadata and system form controls. */
 [data-theme="dark"] { color-scheme:dark; }
 [data-theme="light"] { color-scheme:light; }
-.mentia-select { position:relative; margin-top:.5rem; width:100%; }
-.select-trigger { width:100%; min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid #cbd5e1; border-radius:14px; background:#f8fafc; color:#0f172a; text-align:left; cursor:pointer; }
-.select-trigger svg { color:var(--accent); flex-shrink:0; }
-.select-trigger[aria-expanded="true"] { border-color:var(--brand); box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 6%, transparent); }
-.select-menu { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:45; border-radius:16px; padding:6px; background:white; border:1px solid #cbd5e1; box-shadow:0 12px 35px #0f172a20; max-height:220px; overflow-y:auto; }
-.select-menu.above { top:auto; bottom:calc(100% + 6px); }
-.select-option { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.75rem; border-radius:10px; color:#334155; font-size:.875rem; cursor:pointer; }
-.select-option.focused { background:#ecfeff; color:var(--accent); }
-.select-option[aria-selected="true"] { font-weight:700; color:var(--accent); }
-.dark .select-trigger { background:#181c24; border-color:#475569; color:#e2e8f0; }
-.dark .select-menu { background:#1c2028; border-color:#475569; box-shadow:0 12px 35px #0006; }
-.dark .select-option { color:#e2e8f0; }
-.dark .select-option.focused { background:color-mix(in srgb, var(--brand) 10%, transparent); color:var(--accent); }
-.dark .select-option[aria-selected="true"] { color:var(--accent); }
 .dark .history-card .text-slate-500, .dark article.flow-card .text-slate-500 { color:#cbd5e1; }
 .level-path { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
 .level-path li { display:flex; flex-direction:column; gap:.4rem; text-align:center; padding:.8rem .2rem; border-radius:14px; border:1px solid #e2e8f0; font-size:.75rem; color:#64748b; }
@@ -225,20 +212,6 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 .session-content { width:100%; max-width:640px; margin-inline:auto; }
 .session-screen > [role="dialog"] { position:fixed; }
 .app-frame:has([role="dialog"]) { transform:translateZ(0); }
-.welcome-page { max-width:1000px; margin-inline:auto; min-height:100%; }
-/* Bienvenida: una columna en el celular (marca, pilares, info, botones); en pantallas anchas, marca, info y
-   botones a la izquierda y los pilares a la derecha. */
-.welcome-layout { display:grid; gap:1.5rem; grid-template-columns:minmax(0,1fr); grid-template-areas:"brand" "pillars" "info" "actions"; width:100%; max-width:460px; margin-inline:auto; }
-.welcome-brand { grid-area:brand; }
-.welcome-pillars { grid-area:pillars; }
-.welcome-info { grid-area:info; }
-.welcome-actions { grid-area:actions; }
-@container app-content (min-width:860px) {
-  .welcome-layout { max-width:none; grid-template-columns:minmax(0,5fr) minmax(0,6fr); grid-template-areas:"brand pillars" "info pillars" "actions pillars"; column-gap:3.5rem; align-content:center; align-items:start; min-height:min(100%,640px); padding-block:1.5rem; }
-}
-[data-screen="registro"] .flow-page, [data-screen="ingreso"] .flow-page,
-[data-screen="recuperacion"] .flow-page, [data-screen="configuracion"] .flow-page,
-[data-screen="evaluacion"] .flow-page, [data-screen="entrenar"] .flow-page,
 [data-screen="resultado"] .flow-page { max-width:680px; margin-inline:auto; }
 .library-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
 .library-grid > .flow-card { margin-bottom:0; }
@@ -259,7 +232,6 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
   .app-frame .achievements-grid > * { margin:0; }
   .app-frame .library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
   .app-frame .library-feature { grid-row:span 2; }
-  .app-frame .welcome-page { padding:2rem 3rem; }
 }
 @media (min-width:1100px) {
   .app-frame .profile-page { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; align-items:start; }
@@ -274,7 +246,7 @@ html, body, #root { width:100%; min-height:100%; margin:0; }
 
 /* Cards retain their natural height. Only the content area scrolls. */
 .app-content > .home-page,
-.app-content > .welcome-page,
+.app-content > .access-page,
 .app-content > .profile-page { flex:0 0 auto; }
 /* Espacio de cierre para la acción final de progreso, incluso dentro del área desplazable. */
 .app-frame[data-screen="progreso"] .flow-page {

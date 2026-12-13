@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mascot, type MascotHandle } from "../../mascot";
 import { ArrowUpRight, Bell, Flame, Moon, Settings, Sun, Zap, ChevronRight } from "lucide-react";
 import { APP_NAME } from "../../brand";
-import { ActionRow, AppBackground, Button, Chip, IconButton, Panel, ProgressBar, ProgressRing, Stat, Tabs, TextField, Title } from "..";
+import { ActionRow, AppBackground, Button, CheckTile, Chip, IconButton, Panel, ProgressBar, ProgressRing, Segmented, Stat, Tabs, TextField, Title } from "..";
 
 type Theme = "dark" | "light";
 
@@ -24,6 +24,8 @@ export function Showcase() {
   const [area, setArea] = useState<"todas" | "memoria" | "atencion" | "trabajo">("todas");
   const [alias, setAlias] = useState("");
   const mascot = useRef<MascotHandle>(null);
+  const [age, setAge] = useState<"18-24" | "25-30" | "31-40" | "41+">("18-24");
+  const [focus, setFocus] = useState(true);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -118,7 +120,9 @@ export function Showcase() {
             <Title level={3} id="formularios" className="mb-4">Formularios</Title>
             <div className="flex flex-col gap-4">
               <TextField label="Usuario" placeholder="tu_alias" value={alias} onChange={(e) => setAlias(e.target.value)} hint="No uses tu nombre real." />
-              <TextField label="Contraseña" type="password" defaultValue="123" error="Tiene que tener al menos 8 caracteres." />
+              <TextField label="Contraseña" type="password" defaultValue="123" error="Tiene que tener al menos 10 caracteres." />
+              <Segmented label="Rango etario" options={["18-24", "25-30", "31-40", "41+"] as const} value={age} onChange={setAge} />
+              <CheckTile title="Atención" description="Sostené el foco." icon={<Zap />} checked={focus} onChange={(e) => setFocus(e.target.checked)} />
             </div>
           </Panel>
           <Panel as="section" aria-labelledby="botones">

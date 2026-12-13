@@ -14,15 +14,12 @@ import { Header } from "./components/Header";
 import { BottomNav, navigationTabs } from "./components/BottomNav";
 import { AppBackground } from "./ui";
 import { BarChart3, History, Award } from "lucide-react";
-import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { GameSessionScreen } from "./screens/GameSessionScreen";
 import { ProgressScreen } from "./screens/ProgressScreen";
 import { JourneyProvider, useJourney } from "./context/JourneyContext";
+import { AuthScreen, ConfigurationScreen, TrainingScreen, WelcomeScreen } from "./screens/AccessScreens";
 import {
-  AuthScreen,
-  ConfigurationScreen,
-  TrainingScreen,
   ResultsScreen,
   HistoryScreen,
   AchievementsScreen,
