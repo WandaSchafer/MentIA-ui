@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Button } from "../ui";
-import { GameProps, num, pickAvoiding, seededRandom, strings, useActiveClock, useCountdown } from "./common";
+import { GameProps, modifierOf, num, pickAvoiding, roundLimitMs, seededRandom, strings, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
 import { scoreSequence } from "./sequenceScore";
 
@@ -9,9 +9,13 @@ const GAP_MS = 250;
 /**
  * Secuencias (REVERSE_SEQUENCE; AUDITORY_SEQUENCE se muestra visual hasta tener audio).
  * Se muestra un elemento por vez y después se repite la secuencia: al revés en "Secuencia inversa".
+ * Espejo: se responde en el orden contrario al normal del juego. Contrarreloj: la respuesta tiene tiempo límite y al
+ * llegar a 0 se confirma lo que haya armado (lo que falte cuenta como omisión).
  */
 export function SequenceGame({ item, paused, onDone }: GameProps) {
-  const reverse = item.exerciseType === "REVERSE_SEQUENCE";
+  const mirror = modifierOf(item) === "MIRROR";
+  const limit = roundLimitMs(item);
+  const reverse = (item.exerciseType === "REVERSE_SEQUENCE") !== mirror;
   const length = num(item.params.sequenceLength ?? item.params.length, 4);
   const displayMs = num(item.params.itemDisplayMs ?? item.params.itemIntervalMs, 900);
   const palette = useMemo(() => {
@@ -32,6 +36,7 @@ export function SequenceGame({ item, paused, onDone }: GameProps) {
   const answering = shown >= length;
   const remaining = useCountdown(displayMs, !answering, paused, () => setShown((s) => s + 1), shown);
   const clock = useActiveClock(answering, paused);
+  const left = useCountdown(limit ?? 0, answering && limit != null, paused, () => confirm(), "respuesta");
 
   function confirm() {
     // Puntaje parcial: un elemento cambiado o dos vecinos invertidos pesan menos que perder el orden.
@@ -61,8 +66,11 @@ export function SequenceGame({ item, paused, onDone }: GameProps) {
     );
   return (
     <PhaseStage phase="answer">
-      <PhaseBanner tone="answer" label="Tu turno" />
-      <p className="game-prompt">{reverse ? "Ahora armala al revés: empezá por el último que viste." : "Ahora repetila en el mismo orden."}</p>
+      <PhaseBanner tone="answer" label="Tu turno" showSeconds={limit != null} remainingMs={limit != null ? left : undefined} totalMs={limit ?? undefined} />
+      <p className="game-prompt">
+        {mirror && "Espejo: "}
+        {reverse ? "Ahora armala al revés: empezá por el último que viste." : "Ahora repetila en el mismo orden en que apareció."}
+      </p>
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(length, 6)}, minmax(0, 1fr))` }} aria-label="Tu respuesta">
         {Array.from({ length }, (_, i) => (
           <span key={i} className="game-slot" data-filled={answer[i] ? true : undefined}>{answer[i] || "·"}</span>

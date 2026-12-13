@@ -1,6 +1,6 @@
 import React from "react";
 import type { ExerciseType, SessionItem } from "../services/api";
-import { num, type GameProps } from "./common";
+import { modifierOf, num, roundLimitMs, type Modifier, type GameProps } from "./common";
 import { GridGame } from "./GridGame";
 import { NBackGame } from "./NBackGame";
 import { OddOneOutGame } from "./OddOneOutGame";
@@ -41,4 +41,21 @@ export function levelHint(item: SessionItem): string | null {
   return n === 1 ? "En este nivel comparás cada símbolo con el anterior." : `En este nivel comparás cada símbolo con el de ${n} lugares atrás.`;
 }
 
-export type { GameOutcome, GameProps } from "./common";
+/** Aviso del modificador de nivel para la pantalla de instrucciones, o null si el ítem no lleva. */
+export function modifierHint(item: SessionItem): { name: string; text: string; kind: Modifier } | null {
+  const modifier = modifierOf(item);
+  if (modifier === "COUNTDOWN") {
+    const seconds = Math.round((roundLimitMs(item) ?? 0) / 1000);
+    return { kind: modifier, name: "Contrarreloj", text: `Tenés ${seconds} segundos para responder toda la ronda. Cuando se termina el tiempo, se envía lo que hayas respondido hasta ahí.` };
+  }
+  if (modifier === "MIRROR") {
+    if (item.exerciseType === "SPATIAL_GRID")
+      return { kind: modifier, name: "Espejo", text: "Respondé reflejado: cada casilla que se encienda a la izquierda la marcás a la derecha, en la misma fila, y al revés." };
+    return { kind: modifier, name: "Espejo", text: item.exerciseType === "REVERSE_SEQUENCE"
+      ? "Esta vez respondé en el mismo orden en que aparece la secuencia, no al revés."
+      : "Esta vez respondé al revés: empezá por el último que viste." };
+  }
+  return null;
+}
+
+export type { GameOutcome, GameProps, Modifier } from "./common";

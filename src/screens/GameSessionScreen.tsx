@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Brain, CheckCircle2, Hourglass, Pause, Play, X } from "lucide-react";
+import { ArrowRight, Brain, CheckCircle2, FlipHorizontal2, Hourglass, Pause, Play, Timer, X } from "lucide-react";
 import { categoryName, useJourney } from "../context/JourneyContext";
 import { useApp } from "../context/AppContext";
-import { exerciseNames, Game, levelHint, type GameOutcome } from "../games";
+import { exerciseNames, Game, levelHint, modifierHint, type GameOutcome } from "../games";
 import { ApiError } from "../services/api";
 import { EncouragementNote } from "../components/EncouragementNote";
 import { ExerciseTutorial } from "../components/ExerciseTutorial";
@@ -127,6 +127,7 @@ export const GameSessionScreen: React.FC = () => {
                 </details>
               )}
               {levelHint(item) && <p className="session-hint">{levelHint(item)}</p>}
+              <ModifierNote item={item} />
               <EncouragementNote seed={done} />
               {guided && !seenAll ? (
                 <p className="session-guided-hint">Mirá el ejemplo hasta el último paso con «Siguiente». Después vas a poder empezar.</p>
@@ -206,3 +207,19 @@ export const GameSessionScreen: React.FC = () => {
     </div>
   );
 };
+
+/** Aviso del modificador de nivel (espejo o contrarreloj), arriba del botón para empezar. */
+function ModifierNote({ item }: { item: Parameters<typeof modifierHint>[0] }) {
+  const hint = modifierHint(item);
+  if (!hint) return null;
+  const Icon = hint.kind === "MIRROR" ? FlipHorizontal2 : Timer;
+  return (
+    <div className="session-modifier" role="note" aria-label={`Modificador: ${hint.name}`}>
+      <span className="session-modifier-icon" aria-hidden="true"><Icon /></span>
+      <div>
+        <strong>Modificador · {hint.name}</strong>
+        <p>{hint.text}</p>
+      </div>
+    </div>
+  );
+}

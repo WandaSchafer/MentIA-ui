@@ -1,9 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { Button } from "../ui";
-import { GameProps, num, seededRandom, useActiveClock, useCountdown } from "./common";
+import { GameProps, modifierOf, num, roundLimitMs, seededRandom, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
 
-/** Cuadrícula (SPATIAL_GRID): se iluminan casillas y después hay que marcar las mismas. */
+/**
+ * Cuadrícula (SPATIAL_GRID): se iluminan casillas y después hay que marcar las mismas.
+ * Espejo: se marcan reflejadas de izquierda a derecha. Contrarreloj: la respuesta tiene tiempo límite y al llegar a 0
+ * se confirma lo que haya marcado.
+ */
 export function GridGame({ item, paused, onDone }: GameProps) {
   const size = Math.max(2, num(item.params.gridSize, 3));
   const count = Math.min(num(item.params.cellsToRemember, 3), size * size - 1);
@@ -15,13 +19,22 @@ export function GridGame({ item, paused, onDone }: GameProps) {
     return random.shuffle(Array.from({ length: size * size }, (_, i) => i)).slice(0, count);
   }, [item, size, count]);
 
+  const mirror = modifierOf(item) === "MIRROR";
+  const limit = roundLimitMs(item);
+  // Con espejo, la respuesta correcta es cada casilla reflejada en su misma fila.
+  const expected = useMemo(
+    () => (mirror ? targets.map((cell) => Math.floor(cell / size) * size + (size - 1 - (cell % size))) : targets),
+    [mirror, targets, size],
+  );
+
   const [answering, setAnswering] = useState(false);
   const [marked, setMarked] = useState<number[]>([]);
   const remaining = useCountdown(exposure, !answering, paused, () => setAnswering(true));
   const clock = useActiveClock(answering, paused);
+  const left = useCountdown(limit ?? 0, answering && limit != null, paused, () => confirm(), "respuesta");
 
   function confirm() {
-    const hits = marked.filter((m) => targets.includes(m)).length;
+    const hits = marked.filter((m) => expected.includes(m)).length;
     onDone({
       isCorrect: hits === count && marked.length === count,
       accuracy: hits / count,
@@ -34,10 +47,14 @@ export function GridGame({ item, paused, onDone }: GameProps) {
   return (
     <PhaseStage phase={answering ? "answer" : "study"}>
       {answering
-        ? <PhaseBanner tone="answer" label="Tu turno" />
+        ? <PhaseBanner tone="answer" label="Tu turno" showSeconds={limit != null} remainingMs={limit != null ? left : undefined} totalMs={limit ?? undefined} />
         : <PhaseBanner tone="study" label="Memorizá" remainingMs={remaining} totalMs={exposure} />}
       <p className="game-prompt">
-        {answering ? `Tocá las ${count} casillas que se encendieron (${marked.length} de ${count}).` : "Mirá bien qué casillas se encienden."}
+        {answering
+          ? mirror
+            ? `Espejo: tocá las ${count} casillas reflejadas, lo de la izquierda va a la derecha (${marked.length} de ${count}).`
+            : `Tocá las ${count} casillas que se encendieron (${marked.length} de ${count}).`
+          : "Mirá bien qué casillas se encienden."}
       </p>
       <div className="grid gap-2 mx-auto w-full max-w-xs" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
         aria-label={answering ? "Cuadrícula para responder" : "Cuadrícula para memorizar"}>
