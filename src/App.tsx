@@ -140,9 +140,20 @@ const MainLayout: React.FC = () => {
   );
 };
 
+/** Página aparte de métricas de uso: no pasa por el marco de la app, así que pone su propio tema y fondo. */
+function AdminMetricsPage() {
+  const { isDark } = useTheme();
+  return (
+    <div className="admin-root" data-theme={isDark ? "dark" : "light"}>
+      <AppBackground />
+      <AdminMetricsScreen />
+    </div>
+  );
+}
+
 export default function App() {
   if (window.location.pathname.replace(/\/$/, "") === "/admin") {
-    return <ThemeProvider><AdminMetricsScreen /></ThemeProvider>;
+    return <ThemeProvider><AdminMetricsPage /></ThemeProvider>;
   }
   return (
     <ThemeProvider>
