@@ -1,13 +1,23 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ScreenTab } from "../types";
-const tabs: ScreenTab[] = ["landing","inicio","entrenar","biblioteca","progreso","perfil","registro","ingreso","recuperacion","configuracion","evaluacion","juego","resultado","historial","logros"];
+import { isScreenTab, pathFor, tabForPath } from "./routes";
+
+/**
+ * Pantalla con la que arranca la app según la dirección. Un juego no se retoma desde la dirección: se vuelve a
+ * Entrenar, que retoma la sesión abierta si la hay.
+ */
+function initialTab(): ScreenTab {
+  const tab = tabForPath(window.location.pathname);
+  return tab === "juego" ? "entrenar" : tab;
+}
+
 export function useScreenNavigation() {
-  const [currentTab, updateTab] = useState<ScreenTab>("landing");
-  const current = useRef<ScreenTab>("landing");
+  const [currentTab, updateTab] = useState<ScreenTab>(initialTab);
+  const current = useRef<ScreenTab>(currentTab);
   const restoring = useRef(false);
   useLayoutEffect(() => {
-    // Al recargar, la navegación arranca de nuevo; el historial del navegador no guarda credenciales.
-    window.history.replaceState({ mentiaTab: "landing" }, "");
+    // El historial guarda solo la pantalla; nunca credenciales.
+    window.history.replaceState({ mentiaTab: current.current }, "", pathFor(current.current) + window.location.search);
     function onPop(event: PopStateEvent) {
       if (restoring.current) { restoring.current = false; return; }
       if (current.current === "juego") {
@@ -17,11 +27,11 @@ export function useScreenNavigation() {
         return;
       }
       const requested = event.state?.mentiaTab;
-      let target: ScreenTab = tabs.includes(requested) ? requested : "landing";
-      // A completed/abandoned game must not restart when going back to its entry.
+      let target: ScreenTab = isScreenTab(requested) ? requested : tabForPath(window.location.pathname);
+      // Un juego terminado o abandonado no se reinicia al volver a su entrada.
       if (target === "juego") {
         target = "entrenar";
-        window.history.replaceState({ mentiaTab: target }, "");
+        window.history.replaceState({ mentiaTab: target }, "", pathFor(target));
       }
       current.current = target;
       updateTab(target);
@@ -31,7 +41,7 @@ export function useScreenNavigation() {
   }, []);
   const setCurrentTab = useCallback((tab: ScreenTab) => {
     if (current.current === tab) return;
-    window.history.pushState({ mentiaTab: tab }, "");
+    window.history.pushState({ mentiaTab: tab }, "", pathFor(tab));
     current.current = tab;
     updateTab(tab);
   }, []);

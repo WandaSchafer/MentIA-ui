@@ -1,74 +1,36 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from "react";
+import { ChartLine, House, Puzzle, UserRound, Zap, type LucideIcon } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import { ScreenTab } from "../types";
+import type { ScreenTab } from "../types";
 
+/** Pantallas que muestran la navegación principal. */
+export const navigationTabs: ScreenTab[] = ["inicio", "entrenar", "biblioteca", "progreso", "perfil", "historial", "logros", "resultado", "admin"];
+
+const navItems: { tab: ScreenTab; label: string; Icon: LucideIcon }[] = [
+  { tab: "inicio", label: "Inicio", Icon: House },
+  { tab: "entrenar", label: "Entrenar", Icon: Zap },
+  { tab: "biblioteca", label: "Juegos", Icon: Puzzle },
+  { tab: "progreso", label: "Progreso", Icon: ChartLine },
+  { tab: "perfil", label: "Perfil", Icon: UserRound },
+];
+
+/** Menú principal: píldora de vidrio flotante abajo en el celular y columna lateral en pantallas anchas. */
 export const BottomNav: React.FC = () => {
   const { currentTab, setCurrentTab } = useApp();
-
-  // If on landing screen, bottom nav is hidden
-  if (
-    ![
-      "inicio",
-      "entrenar",
-      "biblioteca",
-      "progreso",
-      "perfil",
-      "historial",
-      "logros",
-      "resultado",
-    ].includes(currentTab)
-  )
-    return null;
-
-  const navItems: { tab: ScreenTab; label: string; icon: string }[] = [
-    { tab: "inicio", label: "Inicio", icon: "space_dashboard" },
-    { tab: "entrenar", label: "Entrenar", icon: "bolt" },
-    { tab: "biblioteca", label: "Juegos", icon: "extension" },
-    { tab: "progreso", label: "Progreso", icon: "monitoring" },
-    { tab: "perfil", label: "Perfil", icon: "person" },
-  ];
+  if (!navigationTabs.includes(currentTab) || currentTab === "admin") return null;
 
   return (
-    <nav aria-label="Navegación principal" className="app-navigation shrink-0 z-40 pointer-events-none">
-      <div className="navigation-container max-w-[420px] mx-auto px-4 pb-1.5">
-        <div className="navigation-dock pointer-events-auto h-16 bg-white/90 dark:bg-[#0a0e16]/85 backdrop-blur-2xl rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.45)] border border-slate-200/60 dark:border-white/[0.08] flex items-center justify-around px-2">
-          {navItems.map((item) => {
-            const isActive = currentTab === item.tab || (item.tab === "progreso" && ["historial", "logros", "resultado"].includes(currentTab));
-            return (
-              <button
-                key={item.tab}
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => setCurrentTab(item.tab)}
-                className={`navigation-item flex-1 flex flex-col items-center justify-center h-full transition-all duration-200 relative ${
-                  isActive
-                    ? "text-accent font-bold scale-105"
-                    : "text-slate-500 dark:text-[#869397] hover:text-slate-800 dark:hover:text-[#dfe2ee]"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined text-[23px] transition-transform"
-                  style={{
-                    fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0",
-                  }}
-                >
-                  {item.icon}
-                </span>
-                <span className="font-space text-[11px] leading-tight mt-0.5 tracking-tight">
-                  {item.label}
-                </span>
-                {isActive && (
-                  <span className="navigation-active-dot absolute bottom-1.5 w-1 h-1 rounded-full bg-brand shadow-sm animate-pulse" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+    <nav aria-label="Navegación principal" className="app-navigation">
+      <div className="navigation-dock">
+        {navItems.map(({ tab, label, Icon }) => {
+          const isActive = currentTab === tab || (tab === "progreso" && ["historial", "logros", "resultado"].includes(currentTab));
+          return (
+            <button key={tab} aria-current={isActive ? "page" : undefined} onClick={() => setCurrentTab(tab)} className="navigation-item">
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </div>
     </nav>
   );

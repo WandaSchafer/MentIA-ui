@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { tabForPath } from "./routes";
+import type { ScreenTab } from "../types";
 import { useApp } from "./AppContext";
 import {
   ApiError,
@@ -66,6 +68,16 @@ interface Journey {
 
 const Context = createContext<Journey | null>(null);
 const HISTORY_SIZE = 30;
+
+const publicTabs: ScreenTab[] = ["landing", "registro", "ingreso", "recuperacion"];
+
+/** Pantalla a la que se vuelve al restaurar la sesión guardada. */
+function restoredTab(): ScreenTab {
+  const tab = tabForPath(window.location.pathname);
+  // El resultado de una sesión no se guarda en la dirección: al recargar se vuelve al inicio.
+  if (publicTabs.includes(tab) || tab === "resultado") return "inicio";
+  return tab === "juego" ? "entrenar" : tab;
+}
 
 export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const { setCurrentTab, updateUser } = useApp();
@@ -199,14 +211,15 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     return p;
   }, [refreshStats]);
 
-  // Al recargar con una sesión guardada, se restaura el perfil y se vuelve al inicio.
+  // Al recargar con una sesión guardada, se restaura el perfil y se vuelve a la pantalla de la dirección
+  // (o al inicio si era una pantalla pública).
   useEffect(() => {
     if (!auth) return;
     renewAccess().then(() => tokenRef.current ? loadAll(tokenRef.current) : null)
       .then((p) => {
         if (p && tokenRef.current) {
           restorePending.current = false;
-          setCurrentTab(!p.onboardingCompleted ? "configuracion" : "inicio");
+          setCurrentTab(!p.onboardingCompleted ? "configuracion" : restoredTab());
         }
       })
       .catch((error) => {

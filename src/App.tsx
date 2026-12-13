@@ -11,7 +11,9 @@ import React from "react";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { AppProvider, useApp } from "./context/AppContext";
 import { Header } from "./components/Header";
-import { BottomNav } from "./components/BottomNav";
+import { BottomNav, navigationTabs } from "./components/BottomNav";
+import { AppBackground } from "./ui";
+import { BarChart3, History, Award } from "lucide-react";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { GameSessionScreen } from "./screens/GameSessionScreen";
@@ -86,20 +88,14 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div
-      data-theme={isDark ? "dark" : "light"}
-      className={`app-root min-h-screen w-full transition-colors duration-200 flex flex-col items-center justify-start ${
-        isDark
-          ? "dark bg-[#06090f] text-[#dfe2ee]"
-          : "light bg-slate-200/90 text-slate-800"
-      }`}
-    >
+    <div data-theme={isDark ? "dark" : "light"} className={`app-root w-full flex flex-col items-center justify-start ${isDark ? "dark" : "light"}`}>
+      <AppBackground />
       {/* Main Container */}
       <div className="app-workspace">
         <div
           id="phone-frame-container"
           data-screen={currentTab}
-          data-navigation={["inicio", "entrenar", "biblioteca", "progreso", "perfil", "historial", "logros", "resultado", "admin"].includes(currentTab)}
+          data-navigation={navigationTabs.includes(currentTab) && currentTab !== "admin"}
           data-theme={isDark ? "dark" : "light"}
           className={`app-frame ${isDark ? "dark" : "light"}`}
         >
@@ -109,7 +105,7 @@ const MainLayout: React.FC = () => {
           )}
 
           {journey.notice && (
-            <div role="alert" className="mx-4 my-2 px-4 py-3 rounded-2xl text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100 flex items-start justify-between gap-3">
+            <div role="alert" className="app-notice">
               <span>{journey.notice}</span>
               <button className="flow-link shrink-0" onClick={journey.clearNotice}>Cerrar</button>
             </div>
@@ -118,13 +114,12 @@ const MainLayout: React.FC = () => {
             <div className="progress-navigation-frame">
               <nav aria-label="Secciones de progreso" className="section-nav">
                 {([
-                  ["progreso", "Evolución", "monitoring"],
-                  ["historial", "Historial", "history"],
-                  ["logros", "Logros", "workspace_premium"],
-                ] as const).map(([tab, label, icon]) => (
-                  <button key={tab} aria-current={currentTab === tab ? "page" : undefined}
-                    onClick={() => setCurrentTab(tab)} className={currentTab === tab ? "active" : ""}>
-                    <span aria-hidden="true" className="material-symbols-outlined">{icon}</span>{label}
+                  ["progreso", "Evolución", BarChart3],
+                  ["historial", "Historial", History],
+                  ["logros", "Logros", Award],
+                ] as const).map(([tab, label, Icon]) => (
+                  <button key={tab} aria-current={currentTab === tab ? "page" : undefined} onClick={() => setCurrentTab(tab)}>
+                    <Icon aria-hidden="true" />{label}
                   </button>
                 ))}
               </nav>
