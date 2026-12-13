@@ -1,0 +1,63 @@
+/* Inicio: saludo, meta del día en tarjeta cobalto, racha y nivel, áreas y semana. */
+.home-page { display: flex; flex-direction: column; gap: 1.25rem; max-width: 1200px; margin-inline: auto; }
+.home-page .home-greeting { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.home-greeting h1 { overflow-wrap: anywhere; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.home-column { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+
+.home-goal { display: flex; flex-direction: column; gap: 1.5rem; }
+.home-goal-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.home-goal .ui-ring-track { stroke: color-mix(in srgb, #ffffff 22%, transparent); }
+.home-goal .ui-ring[data-tone="default"] .ui-ring-value { stroke: #ffffff; }
+.home-goal .ui-ring-label { color: #ffffff; font-size: 1.1rem; }
+
+.home-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.home-stats .ui-chip { align-self: flex-start; }
+
+.home-week-dots { display: flex; justify-content: space-between; gap: 2px; }
+.home-week-dots li {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-sunken);
+}
+.home-week-dots li[data-done] { background: var(--success); color: var(--palette-ink); }
+.home-week-dots li[data-today]:not([data-done]) { box-shadow: inset 0 0 0 2px var(--action-text); color: var(--text-primary); }
+
+.home-week-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; height: 132px; }
+.home-week-bars li { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--text-secondary); }
+.home-week-bar { flex: 1; width: 100%; max-width: 30px; display: flex; align-items: flex-end; border-radius: var(--size-radius-pill); background: color-mix(in srgb, var(--text-on-inverse) 10%, transparent); overflow: hidden; }
+.home-week-bar > span { display: block; width: 100%; border-radius: inherit; background: var(--palette-sky); transition: height 0.4s ease; }
+.home-week-bars li[data-today] { color: var(--text-primary); font-weight: 700; }
+.home-week-bars li[data-today] .home-week-bar > span { background: var(--success); }
+
+.home-link { font-weight: 600; font-size: 0.9rem; color: var(--action-text); cursor: pointer; white-space: nowrap; }
+.home-link:hover { text-decoration: underline; }
+.home-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+
+@media (max-width: 379px) {
+  .home-stats { grid-template-columns: minmax(0, 1fr); }
+  .home-goal-ring { width: 92px !important; height: 92px !important; }
+}
+
+@container app-content (min-width: 900px) {
+  .home-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-week-bar > span { transition: none; }
+}
+
+/* Botón sobre la tarjeta cobalto: vidrio blanco translúcido y flecha en círculo blanco. */
+.home-goal .ui-button[data-variant="secondary"] {
+  background: color-mix(in srgb, #ffffff 18%, transparent);
+  border-color: color-mix(in srgb, #ffffff 32%, transparent);
+  color: #ffffff;
+}
+.home-goal .ui-button[data-variant="secondary"]:hover:not(:disabled) { background: color-mix(in srgb, #ffffff 26%, transparent); border-color: #ffffff; }
+.home-goal .ui-button[data-variant="secondary"] .ui-button-trailing { background: #ffffff; color: var(--palette-cobalt); }

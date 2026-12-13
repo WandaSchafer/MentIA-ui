@@ -36,21 +36,6 @@ export interface SequenceStep {
   symbol: SymbolNode;
 }
 
-export type WidgetId =
-  | "next_training"
-  | "focus_metrics"
-  | "evolution_chart"
-  | "agility_tip"
-  | "flash_challenge"
-  | "neuro_state";
-
-export interface DashboardWidget {
-  id: WidgetId;
-  title: string;
-  enabled: boolean;
-  order: number;
-}
-
 export interface UserStats {
   name: string;
   username: string;
