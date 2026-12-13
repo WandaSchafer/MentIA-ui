@@ -45,3 +45,12 @@ it("un 401 definitivo elimina el acceso mediante el handler y nunca reintenta en
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(loadAuth()).toBeNull();
 });
+
+it("conserva el acceso de los perfiles supervisado y supervisor, y descarta un perfil desconocido", () => {
+  for (const role of ["SUPERVISED", "SUPERVISOR"]) {
+    localStorage.setItem("mentia_auth_v1", JSON.stringify({ ...auth, role }));
+    expect(loadAuth()?.role).toBe(role);
+  }
+  localStorage.setItem("mentia_auth_v1", JSON.stringify({ ...auth, role: "OTRO" }));
+  expect(loadAuth()).toBeNull();
+});

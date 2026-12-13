@@ -82,3 +82,62 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
   };
   return tutorials[type];
 }
+
+/**
+ * Explicación paso a paso para el modo pausado (perfil supervisado o quien lo elija en su perfil):
+ * frases cortas, una acción por paso y qué pasa si se equivoca.
+ */
+export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params">): string[] {
+  const type = item.exerciseType;
+  if (type === "N_BACK") {
+    const value = Number(item.params.n ?? 1);
+    const n = Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1;
+    const back = n === 1 ? "el símbolo anterior" : `el símbolo de ${n} lugares atrás`;
+    return [
+      "Van a aparecer símbolos en la pantalla, de a uno por vez.",
+      `Cada vez que aparece uno nuevo, comparalo con ${back}.`,
+      "Si son iguales, tocá el botón «Coincide».",
+      "Si son distintos, no toques nada. Esperá el siguiente.",
+      "Equivocarse es parte de practicar. No pasa nada si te confundís.",
+    ];
+  }
+  if (type === "REVERSE_SEQUENCE" || type === "AUDITORY_SEQUENCE") {
+    const reverse = type === "REVERSE_SEQUENCE";
+    return [
+      "Van a aparecer algunos símbolos, de a uno por vez. Solo miralos y recordá el orden.",
+      "Mientras aparecen no hace falta tocar nada.",
+      reverse
+        ? "Cuando terminen, tocá los mismos símbolos pero al revés: empezá por el último que viste."
+        : "Cuando terminen, tocá los mismos símbolos en el mismo orden en que aparecieron.",
+      "Si tocaste uno que no querías, usá «Deshacer».",
+      "Cuando tengas todos, tocá «Confirmar respuesta». Si te acercás, también suma.",
+    ];
+  }
+  const steps: Record<Exclude<ExerciseType, "N_BACK" | "REVERSE_SEQUENCE" | "AUDITORY_SEQUENCE">, string[]> = {
+    VISUAL_RECOGNITION: [
+      "Primero vas a ver algunas imágenes. Miralas con calma y tratá de recordarlas.",
+      "Después aparecen mezcladas con imágenes nuevas.",
+      "Tocá solo las que ya habías visto. Si tocás una por error, tocala de nuevo para quitarla.",
+      "Cuando termines, tocá «Confirmar selección».",
+    ],
+    SPATIAL_GRID: [
+      "Vas a ver una cuadrícula. Algunas casillas se van a iluminar.",
+      "Fijate bien en qué lugar están las casillas iluminadas.",
+      "Después se apagan. Tocá las mismas casillas que se habían iluminado. El orden no importa.",
+      "Cuando termines, tocá «Confirmar».",
+    ],
+    ODD_ONE_OUT: [
+      "Vas a ver varios dibujos casi iguales.",
+      "Uno solo es distinto a los demás. Buscalo con calma.",
+      "Cuando lo encuentres, tocalo. Con ese toque pasás a la siguiente ronda.",
+      "Hay un tiempo para cada ronda. Si no llegás, no pasa nada: sigue la próxima.",
+    ],
+    STROOP: [
+      "Vas a ver el nombre de un color escrito con letras de otro color.",
+      "No leas la palabra: mirá de qué color están pintadas las letras.",
+      "Tocá el botón con ese color. Por ejemplo, si dice ROJO pintado de azul, tocá «azul».",
+      "Con cada toque pasás a la siguiente palabra. Si te equivocás, seguí con la próxima.",
+    ],
+  };
+  return steps[type];
+}

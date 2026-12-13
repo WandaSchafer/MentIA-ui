@@ -7,6 +7,7 @@ import { useTheme } from "../context/ThemeContext";
 import { categoryName, useJourney } from "../context/JourneyContext";
 import { ApiError } from "../services/api";
 import { APP_NAME } from "../brand";
+import { useGuidedExplanations, type ExplanationStyle } from "../hooks/useGuidedExplanations";
 import { Button, Chip, Panel as UiPanel, Segmented, TextField } from "../ui";
 
 const themes = [
@@ -15,10 +16,16 @@ const themes = [
   { value: "system", label: "Sistema" },
 ] as const;
 
+const explanationStyles: { value: ExplanationStyle; label: string }[] = [
+  { value: "brief", label: "Breves" },
+  { value: "guided", label: "Paso a paso" },
+];
+
 export const ProfileScreen: React.FC = () => {
   const { logout, minutes, assessed, goals, categories, regenerateRecoveryCode, busy, isAdmin } = useJourney();
   const { userStats, setCurrentTab } = useApp();
   const { theme, setTheme } = useTheme();
+  const { style: explanations, setStyle: setExplanations } = useGuidedExplanations();
   const [password, setPassword] = useState("");
   const [newCode, setNewCode] = useState("");
   const [codeError, setCodeError] = useState("");
@@ -85,10 +92,15 @@ export const ProfileScreen: React.FC = () => {
           <div className="account-head">
             <div>
               <h2 id="apariencia-titulo">Apariencia</h2>
-              <p>Elegí el tema. «Sistema» sigue el de tu dispositivo.</p>
+              <p>Elegí el tema y cómo querés que se expliquen los juegos. «Sistema» sigue el tema de tu dispositivo.</p>
             </div>
           </div>
           <Segmented label="Tema" options={[...themes]} value={theme} onChange={setTheme} />
+          <Segmented label="Explicaciones de los juegos" options={explanationStyles} value={explanations} onChange={setExplanations} />
+          <p className="screen-note">
+            «Paso a paso» explica cada juego en pasos numerados, con letra más grande, un ejemplo que avanza cuando vos
+            querés y unos segundos para prepararte antes de empezar.
+          </p>
         </UiPanel>
 
         <UiPanel as="section" className="screen-section" aria-labelledby="evaluacion-titulo">
