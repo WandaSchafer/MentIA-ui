@@ -116,3 +116,25 @@ export function useActiveClock(running: boolean, paused: boolean) {
   }, [running, paused]);
   return elapsed;
 }
+
+/**
+ * Modificadores de nivel (E2-11). El back manda como máximo uno por sesión en `params.modifier`, y nunca al perfil
+ * supervisado. Un modificador que el juego no admite se ignora.
+ */
+export type Modifier = "MIRROR" | "COUNTDOWN";
+const MODIFIER_GAMES: Record<Modifier, readonly string[]> = {
+  MIRROR: ["REVERSE_SEQUENCE", "AUDITORY_SEQUENCE", "SPATIAL_GRID"],
+  COUNTDOWN: ["VISUAL_RECOGNITION", "SPATIAL_GRID", "REVERSE_SEQUENCE", "AUDITORY_SEQUENCE"],
+};
+
+export function modifierOf(item: Pick<SessionItem, "exerciseType" | "params">): Modifier | null {
+  const value = item.params.modifier;
+  if (value !== "MIRROR" && value !== "COUNTDOWN") return null;
+  if (value === "COUNTDOWN" && !(num(item.params.roundLimitMs, 0) > 0)) return null;
+  return MODIFIER_GAMES[value].includes(item.exerciseType) ? value : null;
+}
+
+/** Tiempo para responder toda la ronda con contrarreloj, o null si el ítem no lo lleva. */
+export function roundLimitMs(item: Pick<SessionItem, "exerciseType" | "params">): number | null {
+  return modifierOf(item) === "COUNTDOWN" ? num(item.params.roundLimitMs, 0) : null;
+}

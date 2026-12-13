@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Button } from "../ui";
-import { GameProps, num, seededRandom, strings, useActiveClock, useCountdown } from "./common";
+import { GameProps, num, roundLimitMs, seededRandom, strings, useActiveClock, useCountdown } from "./common";
 import { PhaseBanner, PhaseStage } from "./PhaseBanner";
 
 /**
@@ -23,6 +23,9 @@ export function RecognitionGame({ item, paused, onDone }: GameProps) {
   const [marked, setMarked] = useState<string[]>([]);
   const remaining = useCountdown(exposure, !testing, paused, () => setTesting(true));
   const clock = useActiveClock(testing, paused);
+  // Contrarreloj: al llegar a 0 se confirma lo que haya marcado.
+  const limit = roundLimitMs(item);
+  const left = useCountdown(limit ?? 0, testing && limit != null, paused, () => confirm(), "respuesta");
 
   function confirm() {
     const hits = marked.filter((m) => targets.includes(m)).length;
@@ -48,7 +51,7 @@ export function RecognitionGame({ item, paused, onDone }: GameProps) {
     );
   return (
     <PhaseStage phase="answer">
-      <PhaseBanner tone="answer" label="Tu turno" />
+      <PhaseBanner tone="answer" label="Tu turno" showSeconds={limit != null} remainingMs={limit != null ? left : undefined} totalMs={limit ?? undefined} />
       <p className="game-prompt">¿Cuáles viste recién? Tocá para marcarlas y después confirmá.</p>
       <div className="grid grid-cols-4 gap-3">
         {options.map((o) => {
