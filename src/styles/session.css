@@ -251,4 +251,8 @@
   .session-modifier-icon svg { width: 22px; height: 22px; }
   .session-modifier strong { display: block; font-weight: 700; margin-bottom: 0.2rem; }
   .session-modifier p { font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary); }
+
+  /* ---------- Desafío de etapa ---------- */
+  .result-stage { font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); }
+  .result-stage[data-passed] { color: var(--success-text); }
 }

@@ -34,9 +34,10 @@ export function Panel({
 export function resultReaction(result: {
   accuracy: number;
   gamification?: { leveledUp: boolean; unlockedAchievements: unknown[] } | null;
+  categories?: { stageChallenge?: { passed: boolean } | null }[];
 }): MascotGreeting {
   const g = result.gamification;
-  return g?.leveledUp || (g?.unlockedAchievements.length ?? 0) > 0 || result.accuracy >= 0.6 ? "feliz" : "saludar";
+  return result.categories?.some((c) => c.stageChallenge?.passed) || g?.leveledUp || (g?.unlockedAchievements.length ?? 0) > 0 || result.accuracy >= 0.6 ? "feliz" : "saludar";
 }
 export function ResultsScreen() {
   const { result, categories } = useJourney();
@@ -50,6 +51,7 @@ export function ResultsScreen() {
   const delta = result.comparison ? Math.round(result.comparison.accuracyDelta * 100) : null;
   const assessmentResult = result.type === "INITIAL_ASSESSMENT";
   const g = result.gamification;
+  const passed = result.categories.find((c) => c.stageChallenge?.passed);
   return (
     <div className="result-page">
       <UiPanel as="section" tone="highlight" className="result-hero" aria-labelledby="resultado-titulo">
@@ -57,7 +59,9 @@ export function ResultsScreen() {
         <h1 id="resultado-titulo" className="ui-title" data-level="2">
           {assessmentResult ? "Evaluación completada" : "Resultado de sesión"}
         </h1>
-        {g?.leveledUp ? (
+        {passed?.stageChallenge ? (
+          <p className="ui-subtitle">¡Cerraste la etapa {passed.stageChallenge.stage} de {categoryName(categories, passed.category)}!</p>
+        ) : g?.leveledUp ? (
           <p className="ui-subtitle">¡Subiste al nivel {g.level} de MentIA!</p>
         ) : delta !== null ? (
           <p className="ui-subtitle">
@@ -96,6 +100,13 @@ export function ResultsScreen() {
                   </div>
                   {c.levelProgressAfter != null && <LevelProgress value={c.levelProgressAfter} label={`Progreso en el nivel de ${name}`} />}
                   {change && <p>{change}</p>}
+                  {c.stageChallenge && (
+                    <p className="result-stage" data-passed={c.stageChallenge.passed || undefined}>
+                      {c.stageChallenge.passed
+                        ? `Desafío superado: ganaste la insignia de la etapa ${c.stageChallenge.stage}.`
+                        : `Desafío de etapa ${c.stageChallenge.stage}: esta vez no alcanzó. Lo vas a volver a intentar cuando completes otra vez el nivel.`}
+                    </p>
+                  )}
                 </div>
               );
             })}

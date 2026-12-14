@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Brain, CheckCircle2, FlipHorizontal2, Hourglass, Pause, Play, Timer, X } from "lucide-react";
+import { ArrowRight, Brain, CheckCircle2, Flag, FlipHorizontal2, Hourglass, Pause, Play, Timer, X } from "lucide-react";
 import { categoryName, useJourney } from "../context/JourneyContext";
 import { useApp } from "../context/AppContext";
-import { exerciseNames, Game, levelHint, modifierHint, type GameOutcome } from "../games";
+import { exerciseNames, Game, levelHint, modifierHint, stageChallengeOf, type GameOutcome } from "../games";
 import { ApiError } from "../services/api";
 import { EncouragementNote } from "../components/EncouragementNote";
 import { ExerciseTutorial } from "../components/ExerciseTutorial";
@@ -127,7 +127,7 @@ export const GameSessionScreen: React.FC = () => {
                 </details>
               )}
               {levelHint(item) && <p className="session-hint">{levelHint(item)}</p>}
-              <ModifierNote item={item} />
+              <ModifierNote item={item} area={categoryName(categories, item.category)} />
               <EncouragementNote seed={done} />
               {guided && !seenAll ? (
                 <p className="session-guided-hint">Mirá el ejemplo hasta el último paso con «Siguiente». Después vas a poder empezar.</p>
@@ -209,7 +209,18 @@ export const GameSessionScreen: React.FC = () => {
 };
 
 /** Aviso del modificador de nivel (espejo o contrarreloj), arriba del botón para empezar. */
-function ModifierNote({ item }: { item: Parameters<typeof modifierHint>[0] }) {
+function ModifierNote({ item, area }: { item: Parameters<typeof modifierHint>[0]; area: string }) {
+  const stage = stageChallengeOf(item);
+  if (stage != null)
+    return (
+      <div className="session-modifier" data-kind="challenge" role="note" aria-label={`Desafío de etapa ${stage}`}>
+        <span className="session-modifier-icon" aria-hidden="true"><Flag /></span>
+        <div>
+          <strong>Desafío de etapa {stage}</strong>
+          <p>Esta actividad viene un nivel más arriba. Si te va bien en {area} durante esta sesión, cerrás la etapa y pasás a la siguiente. Si no, lo volvés a intentar más adelante.</p>
+        </div>
+      </div>
+    );
   const hint = modifierHint(item);
   if (!hint) return null;
   const Icon = hint.kind === "MIRROR" ? FlipHorizontal2 : Timer;

@@ -58,4 +58,11 @@ export function modifierHint(item: SessionItem): { name: string; text: string; k
   return null;
 }
 
+/** Etapa que el ítem intenta cerrar si es parte de un desafío de etapa (E2-11), o null. */
+export function stageChallengeOf(item: Pick<SessionItem, "params">): number | null {
+  const value = item.params.stageChallenge as { stage?: unknown } | null | undefined;
+  const stage = value && typeof value === "object" ? num(value.stage, 0) : 0;
+  return stage >= 1 ? stage : null;
+}
+
 export type { GameOutcome, GameProps, Modifier } from "./common";

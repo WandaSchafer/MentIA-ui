@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Award, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { ProgressLineChart, type ProgressMetric } from "../components/ProgressLineChart";
 import { argentinaToday, movePeriod, progressPeriod, periodLabel, type ProgressView } from "../utils/progressPeriods";
 import { useApp } from "../context/AppContext";
@@ -77,6 +77,14 @@ export const ProgressScreen: React.FC = () => {
                     <Chip>Nivel {c.level}</Chip>
                   </div>
                   <ProgressBar value={c.score} label={`Desempeño en ${name}`} valueText={`Desempeño ${Math.round(c.score)} de 100`} />
+                  {(c.challengeReady || !!c.stageBadges?.length) && (
+                    <div className="area-row-badges">
+                      {c.challengeReady && <Chip icon={<Flag size={14} />}>Desafío de etapa listo</Chip>}
+                      {c.stageBadges?.map((stage) => (
+                        <Chip key={stage} tone="success" icon={<Award size={14} />} label={`Insignia de la etapa ${stage}`}>Etapa {stage}</Chip>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
