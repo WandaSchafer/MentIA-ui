@@ -29,9 +29,10 @@
     --surface-glass: color-mix(in srgb, var(--palette-white) 7%, transparent);
     --surface-glass-strong: color-mix(in srgb, var(--palette-white) 12%, transparent);
     --surface-sunken: color-mix(in srgb, var(--palette-navy-deep) 60%, transparent);
-    --surface-inverse: var(--palette-ice-light); /* hoja o tarjeta que contrasta con el fondo */
-    --text-on-inverse: var(--palette-ink);
-    --action-text-on-inverse: #2457c5;
+    /* Hoja más sólida que el vidrio, siempre del mismo tema (no se invierte: en oscuro es marino, en claro blanca). */
+    --surface-inverse: color-mix(in srgb, var(--palette-navy-raised) 88%, transparent);
+    --text-on-inverse: #eef3ff;
+    --action-text-on-inverse: var(--palette-cobalt-light);
     --border-glass: color-mix(in srgb, var(--palette-white) 12%, transparent);
     --border-strong: color-mix(in srgb, var(--palette-white) 24%, transparent);
     --text-primary: #eef3ff;
@@ -68,16 +69,16 @@
     --tracking-display: -0.025em;
   }
 
-  /* Tema claro: fondo hielo y vidrio blanco. */
+  /* Tema claro: fondo hielo con el mismo degradé de luces que el oscuro, en celestes, y vidrio blanco. */
   [data-theme="light"] {
-    --surface-canvas: var(--palette-ice);
+    --surface-canvas: #dbe6f6;
     --surface-raised: var(--palette-white);
     --surface-glass: color-mix(in srgb, var(--palette-white) 62%, transparent);
     --surface-glass-strong: color-mix(in srgb, var(--palette-white) 82%, transparent);
     --surface-sunken: color-mix(in srgb, #9fb4d8 18%, transparent);
-    --surface-inverse: var(--palette-navy);
-    --text-on-inverse: #eef3ff;
-    --action-text-on-inverse: var(--palette-cobalt-light);
+    --surface-inverse: color-mix(in srgb, var(--palette-white) 92%, transparent);
+    --text-on-inverse: var(--palette-ink);
+    --action-text-on-inverse: #2457c5;
     --border-glass: color-mix(in srgb, var(--palette-white) 70%, transparent);
     --border-strong: #c3d0e6;
     --text-primary: var(--palette-ink);
@@ -86,9 +87,9 @@
     --success-text: var(--palette-mint-dark);
     --progress: var(--palette-cobalt);
     --danger: #c23a55;
-    --glow-1: #c4d8f6;
-    --glow-2: #f3f6fb;
-    --glow-3: #a9c8f2;
+    --glow-1: #5f94ea;
+    --glow-2: #9fc0f2;
+    --glow-3: #5a8fe6;
     --focus-ring: var(--palette-cobalt);
     --shadow-float: 0 12px 32px color-mix(in srgb, #5b78a8 22%, transparent);
   }
