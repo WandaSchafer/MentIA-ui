@@ -6,8 +6,8 @@
 @layer components {
   .screen-page {
     display: flex; flex-direction: column; gap: 1.25rem;
-    width: 100%; max-width: 1100px; margin-inline: auto;
-    padding: 1.25rem 1rem 2rem;
+    width: 100%;
+    padding: 1.25rem max(1rem, env(safe-area-inset-right, 0px)) 2rem max(1rem, env(safe-area-inset-left, 0px));
   }
   .screen-header { display: flex; flex-direction: column; gap: 0.4rem; }
   .screen-header .ui-title { overflow-wrap: anywhere; }
@@ -17,7 +17,7 @@
   .screen-note { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
 
   /* Clases viejas (admin, instalar app, recordatorios) con los roles nuevos. */
-  .flow-page { padding: 1.25rem 1rem 2rem; position: relative; flex: 1; width: 100%; max-width: 1100px; margin-inline: auto; }
+  .flow-page { padding: 1.25rem 1rem 2rem; position: relative; flex: 1; width: 100%; }
   .flow-page > h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); font-weight: 700; letter-spacing: var(--tracking-display); margin-bottom: 1rem; overflow-wrap: anywhere; }
   .flow-card {
     padding: 1.25rem; border-radius: var(--size-radius-card); min-width: 0;
@@ -135,5 +135,9 @@
     .screen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .screen-grid > [data-wide] { grid-column: 1 / -1; }
     .library-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container app-content (min-width: 1400px) {
+    .history-list, .achievement-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .library-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 }

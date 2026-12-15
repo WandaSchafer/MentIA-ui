@@ -2,6 +2,8 @@ import React from "react";
 import { ChartLine, House, Puzzle, UserRound, Zap, type LucideIcon } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import type { ScreenTab } from "../types";
+import { APP_NAME } from "../brand";
+import { BrandLogo } from "./BrandLogo";
 
 /** Pantallas que muestran la navegación principal. */
 export const navigationTabs: ScreenTab[] = ["inicio", "entrenar", "biblioteca", "progreso", "perfil", "historial", "logros", "resultado", "admin"];
@@ -16,7 +18,7 @@ const navItems: { tab: ScreenTab; label: string; Icon: LucideIcon; main?: boolea
 
 /**
  * Menú principal: barra de vidrio flotante abajo con Entrenar como botón central destacado; en pantallas anchas
- * pasa a una columna lateral.
+ * pasa a una columna lateral de alto completo con la marca arriba (la del header se oculta).
  */
 export const BottomNav: React.FC = () => {
   const { currentTab, setCurrentTab } = useApp();
@@ -25,6 +27,10 @@ export const BottomNav: React.FC = () => {
   return (
     <nav aria-label="Navegación principal" className="app-navigation">
       <div className="navigation-dock">
+        <button className="navigation-brand" onClick={() => setCurrentTab("inicio")} aria-label="Ir al inicio" tabIndex={-1}>
+          <BrandLogo size="sm" />
+          <span aria-hidden="true">{APP_NAME}</span>
+        </button>
         {navItems.map(({ tab, label, Icon, main }) => {
           const isActive = currentTab === tab || (tab === "progreso" && ["historial", "logros", "resultado"].includes(currentTab));
           return (
