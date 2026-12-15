@@ -57,9 +57,11 @@ export function ResultsScreen() {
       <UiPanel as="section" tone="highlight" className="result-hero" aria-labelledby="resultado-titulo">
         <Mascot className="result-mascot" greeting={resultReaction(result)} />
         <h1 id="resultado-titulo" className="ui-title" data-level="2">
-          {assessmentResult ? "Evaluación completada" : "Resultado de sesión"}
+          {assessmentResult ? "Evaluación completada" : result.type === "TRIAL" ? "Terminaste la prueba" : "Resultado de sesión"}
         </h1>
-        {passed?.stageChallenge ? (
+        {result.type === "TRIAL" ? (
+          <p className="ui-subtitle">Fue solo para conocerlo: no cambia tu nivel, tu XP ni tu racha.</p>
+        ) : passed?.stageChallenge ? (
           <p className="ui-subtitle">¡Cerraste la etapa {passed.stageChallenge.stage} de {categoryName(categories, passed.category)}!</p>
         ) : g?.leveledUp ? (
           <p className="ui-subtitle">¡Subiste al nivel {g.level} de MentIA!</p>
@@ -166,7 +168,7 @@ export function HistoryScreen() {
                 {complete ? <CheckCircle2 /> : <PauseCircle />}
               </span>
               <span className="history-text">
-                <strong>{r.type === "INITIAL_ASSESSMENT" ? "Evaluación inicial" : "Entrenamiento"} · {statusLabel[r.status]}</strong>
+                <strong>{r.type === "INITIAL_ASSESSMENT" ? "Evaluación inicial" : r.type === "TRIAL" ? "Prueba de un juego" : "Entrenamiento"} · {statusLabel[r.status]}</strong>
                 <span>{when} · {r.itemsCompleted} actividades</span>
                 {!complete && <span>Sesión sin completar · sin XP</span>}
               </span>

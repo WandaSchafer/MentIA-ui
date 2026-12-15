@@ -188,6 +188,16 @@ export function installFakeApi() {
       return ok(null, 204);
     }
     if (method === "POST" && path === "/assessment/start") return ok(view(newSession(username, "INITIAL_ASSESSMENT")), 201);
+    if (path === "/unlocks") return ok({ categories: [
+      { category: "ATENCION", level: 3, games: [
+        { exerciseCode: "ODD_ONE_OUT", exerciseType: "ODD_ONE_OUT", name: "El distinto", description: "Encontrá el que no es como los demás.", unlocked: true, unlockLevel: null, source: "START", unlockedAt: null, trialAvailable: false },
+        { exerciseCode: "STROOP", exerciseType: "STROOP", name: "Color y palabra", description: "Elegí el color de la tinta, no la palabra.", unlocked: false, unlockLevel: 5, source: null, unlockedAt: null, trialAvailable: true },
+      ] },
+      { category: "MEMORIA_TRABAJO", level: 2, games: [
+        { exerciseCode: "REVERSE_SEQUENCE", exerciseType: "REVERSE_SEQUENCE", name: "Secuencia inversa", description: "Repetí la secuencia al revés.", unlocked: true, unlockLevel: null, source: "START", unlockedAt: null, trialAvailable: false },
+      ] },
+    ] });
+    if (method === "POST" && path.startsWith("/unlocks/") && path.endsWith("/trial")) return ok(view(newSession(username, "TRIAL")), 201);
     if (method === "POST" && path === "/sessions") {
       if (!user.hasLevels) return problem(409, "ASSESSMENT_REQUIRED", "Antes de entrenar necesitás completar la evaluación inicial.");
       return ok(view(newSession(username, "TRAINING")), 201);

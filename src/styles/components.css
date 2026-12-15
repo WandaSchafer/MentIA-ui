@@ -73,6 +73,14 @@
   .ui-button[data-variant="ghost"] { background: transparent; color: var(--action-text); }
   .ui-button[data-variant="ghost"]:hover:not(:disabled) { background: color-mix(in srgb, var(--action) 14%, transparent); }
   .ui-button svg { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+  /* Botón secundario sobre una tarjeta cobalto: vidrio blanco translúcido en los dos temas. */
+  .ui-panel[data-tone="highlight"] .ui-button[data-variant="secondary"] {
+    background: color-mix(in srgb, #ffffff 18%, transparent);
+    border-color: color-mix(in srgb, #ffffff 32%, transparent);
+    color: #ffffff;
+  }
+  .ui-panel[data-tone="highlight"] .ui-button[data-variant="secondary"]:hover:not(:disabled) { background: color-mix(in srgb, #ffffff 26%, transparent); border-color: #ffffff; }
+  .ui-panel[data-tone="highlight"] .ui-button[data-variant="secondary"] .ui-button-trailing { background: #ffffff; color: var(--palette-cobalt); }
   /* Botón con flecha en círculo al final (referencia de ingreso). */
   .ui-button[data-trailing="true"] { padding-right: 0.4rem; justify-content: space-between; }
   .ui-button-trailing {

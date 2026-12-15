@@ -188,23 +188,36 @@ describe("Recorrido contra la API", () => {
     expect(screen.queryByRole("button", { name: "Panel admin" })).not.toBeInTheDocument();
   });
 
-  it("desde Juegos se entrena un área sola o todas juntas", async () => {
-    api.users.set("por_area", {
+  it("desde Juegos se juega un juego solo, se prueba uno bloqueado o se mezclan todos", async () => {
+    api.users.set("por_juego", {
       password: PASSWORD, role: "USER", hasLevels: true,
       profile: { ageRange: "25-30", sessionMinutes: 10, goals: ["ATENCION"], onboardingCompleted: true, assessmentCompleted: true },
     });
-    await login("por_area");
-    await screen.findByText("Hola, por_area");
+    await login("por_juego");
+    await screen.findByText("Hola, por_juego");
     click("Juegos");
-    expect(await screen.findByText("35/100 puntos en este nivel")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Progreso en el nivel de Atención" })).toHaveAttribute("aria-valuenow", "35");
-    await clickWhenReady("Jugar Atención");
-    await clickWhenReady("Comenzar actividad");
-    expect(api.calls.find((c) => c.method === "POST" && c.path === "/sessions")?.body).toEqual({ category: "ATENCION" });
+    expect(await screen.findByText("2 de 3 juegos desbloqueados")).toBeInTheDocument();
+    expect(screen.getByText("Se desbloquea en el nivel 5 de Atención.")).toBeInTheDocument();
+    // Filtrar por área deja solo sus juegos.
+    fireEvent.click(screen.getByRole("button", { name: "Memoria de trabajo" }));
+    expect(screen.queryByRole("heading", { name: "El distinto" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Todos" }));
 
+    await clickWhenReady("Jugar Secuencia inversa");
+    await clickWhenReady("Comenzar actividad");
+    expect(api.calls.find((c) => c.method === "POST" && c.path === "/sessions")?.body).toEqual({ exerciseCode: "REVERSE_SEQUENCE" });
     await clickWhenReady("Salir");
     click("Abandonar sesión");
     await screen.findByText(/Entrenamiento · Abandonada/);
+
+    click("Juegos");
+    await clickWhenReady("Probar una vez Color y palabra");
+    await clickWhenReady("Comenzar actividad");
+    expect(api.calls.some((c) => c.method === "POST" && c.path === "/unlocks/STROOP/trial")).toBe(true);
+    await clickWhenReady("Salir");
+    click("Abandonar sesión");
+    await screen.findByText(/Prueba de un juego · Abandonada/);
+
     click("Juegos");
     await clickWhenReady("Jugar en mi nivel");
     await clickWhenReady("Comenzar actividad");

@@ -57,7 +57,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, tok
 
 export type AgeRange = "18-24" | "25-30" | "31-40" | "41+";
 export type Role = "USER" | "ADMIN" | "SUPERVISOR" | "SUPERVISED";
-export type SessionType = "INITIAL_ASSESSMENT" | "TRAINING";
+export type SessionType = "INITIAL_ASSESSMENT" | "TRAINING" | "TRIAL";
 export type SessionStatus = "GENERATED" | "IN_PROGRESS" | "COMPLETED" | "ABANDONED";
 export type ExerciseType =
   | "VISUAL_RECOGNITION"
@@ -220,6 +220,20 @@ export interface ConsistencyReport {
   groups: ConsistencyGroup[];
 }
 
+/** Juego de la biblioteca (E2-06, E2-21): el nivel que lo desbloquea es el de su área. */
+export interface UnlockGame {
+  exerciseCode: string;
+  exerciseType: string;
+  name: string;
+  description: string;
+  unlocked: boolean;
+  unlockLevel?: number | null;
+  source?: "START" | "LEVEL" | "CHOICE" | "MANUAL" | "HISTORY" | null;
+  unlockedAt?: string | null;
+  trialAvailable: boolean;
+}
+export interface Unlocks { categories: { category: string; level: number; games: UnlockGame[] }[] }
+
 /** Vínculo de acompañamiento (E2-03): `username` es el alias de la otra persona. */
 export interface SupervisionLink { linkId: string; username: string; since: string }
 export interface SupervisedSummary extends SupervisionLink { progress: ProgressSummary; achievements: Achievement[] }
@@ -277,13 +291,21 @@ export const mentiaApi = {
     apiRequest<Session>(`/assessment/start${restart ? "?restart=true" : ""}`, { method: "POST" }, token),
   skipAssessment: (token: string) => apiRequest<void>("/assessment/skip", { method: "POST" }, token),
 
-  /** Sin `category`, la sesión mezcla todas las áreas; con `category`, solo trae actividades de esa área. */
-  createSession: (token: string, options: { durationMinutes?: number; category?: string } = {}) =>
+  /**
+   * Sin opciones, la sesión mezcla todas las áreas; con `category`, solo trae actividades de esa área; con
+   * `exerciseCode` (biblioteca), solo ese juego.
+   */
+  createSession: (token: string, options: { durationMinutes?: number; category?: string; exerciseCode?: string } = {}) =>
     apiRequest<Session>(
       "/sessions",
-      options.durationMinutes || options.category ? { method: "POST", body: json(options) } : { method: "POST" },
+      options.durationMinutes || options.category || options.exerciseCode ? { method: "POST", body: json(options) } : { method: "POST" },
       token,
     ),
+  /** Juegos por área con su estado de desbloqueo. */
+  unlocks: (token: string) => apiRequest<Unlocks>("/unlocks", {}, token),
+  /** Probar una vez un juego bloqueado: sesión TRIAL que no mueve nivel, XP ni racha. */
+  startTrial: (token: string, exerciseCode: string) =>
+    apiRequest<Session>(`/unlocks/${encodeURIComponent(exerciseCode)}/trial`, { method: "POST" }, token),
   session: (token: string, id: string) => apiRequest<Session>(`/sessions/${id}`, {}, token),
   startSession: (token: string, id: string) => apiRequest<Session>(`/sessions/${id}/start`, { method: "POST" }, token),
   recordAttempt: (token: string, sessionId: string, attempt: AttemptRequest) =>
