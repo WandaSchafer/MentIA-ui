@@ -8,6 +8,8 @@ export interface StoredAuth {
   token: string;
   username: string;
   role: Role;
+  /** Perfiles a los que puede cambiar la cuenta (E2-02); el primero es su tipo de cuenta. */
+  profiles?: Role[];
   renewedAt?: number;
   expiresAt?: number;
 }

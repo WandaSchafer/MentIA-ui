@@ -29,6 +29,12 @@ interface Journey {
   role: Role | null;
   token: string | null;
   isAdmin: boolean;
+  /** Perfil acompañante activo: no entrena, solo sigue a las personas que lo invitaron. */
+  isSupervisor: boolean;
+  /** Perfiles a los que puede cambiar la cuenta; el primero es su tipo de cuenta. */
+  profiles: Role[];
+  /** Cambia el perfil activo. Pasar a SUPERVISOR lo activa en la cuenta si todavía no lo tenía. */
+  switchProfile: (profile: Role) => Promise<void>;
   register: (alias: string, password: string, ageRange: AgeRange) => Promise<string | null>;
   login: (alias: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -71,9 +77,14 @@ const HISTORY_SIZE = 30;
 
 const publicTabs: ScreenTab[] = ["landing", "registro", "ingreso", "recuperacion"];
 
+/** Pantallas del perfil acompañante, que no entrena. */
+export const supervisorTabs: ScreenTab[] = ["acompanar", "perfil"];
+
 /** Pantalla a la que se vuelve al restaurar la sesión guardada. */
-function restoredTab(): ScreenTab {
+function restoredTab(supervisor = false): ScreenTab {
   const tab = tabForPath(window.location.pathname);
+  if (supervisor) return supervisorTabs.includes(tab) ? tab : "acompanar";
+  if (tab === "acompanar") return "inicio";
   // El resultado de una sesión no se guarda en la dirección: al recargar se vuelve al inicio.
   if (publicTabs.includes(tab) || tab === "resultado") return "inicio";
   return tab === "juego" ? "entrenar" : tab;
@@ -157,7 +168,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       const response = await mentiaApi.refreshSession(previous.token);
       if (tokenRef.current !== previous.token) return;
       const next = { ...previous, token: response.accessToken, role: response.role,
-        renewedAt: Date.now(), expiresAt: Date.now() + response.expiresIn * 1000 };
+        profiles: response.profiles ?? previous.profiles, renewedAt: Date.now(), expiresAt: Date.now() + response.expiresIn * 1000 };
       replaced.current.add(previous.token);
       saveAuth(next);
       authRef.current = next;
@@ -192,7 +203,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
 
   const refreshStats = useCallback(async () => {
     const t = tokenRef.current;
-    if (!t) return;
+    if (!t || authRef.current?.role === "SUPERVISOR") return;
     const [g, s, h] = await Promise.all([
       mentiaApi.gamification(t),
       mentiaApi.progressSummary(t),
@@ -203,7 +214,15 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setHistory(h.items);
   }, []);
 
-  const loadAll = useCallback(async (t: string) => {
+  /** Carga los datos de entrenamiento. El perfil acompañante no tiene (el servidor responde 403): devuelve null. */
+  const loadAll = useCallback(async (t: string): Promise<Profile | null> => {
+    if (authRef.current?.role === "SUPERVISOR") {
+      setProfile(null);
+      setGamification(null);
+      setSummary(null);
+      setHistory([]);
+      return null;
+    }
     const [p, c] = await Promise.all([mentiaApi.profile(t), mentiaApi.categories(t)]);
     setProfile(p);
     setCategories(c);
@@ -217,10 +236,9 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     if (!auth) return;
     renewAccess().then(() => tokenRef.current ? loadAll(tokenRef.current) : null)
       .then((p) => {
-        if (p && tokenRef.current) {
-          restorePending.current = false;
-          setCurrentTab(!p.onboardingCompleted ? "configuracion" : restoredTab());
-        }
+        if (p === undefined || !tokenRef.current) return;
+        restorePending.current = false;
+        setCurrentTab(!p ? restoredTab(true) : !p.onboardingCompleted ? "configuracion" : restoredTab());
       })
       .catch((error) => {
         // Un fallo de red/servidor no equivale a un token inválido ni borra el acceso guardado.
@@ -241,12 +259,13 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       try {
         await renewAccess();
         const t = tokenRef.current;
-        if (t && (restorePending.current || !profile)) {
+        const supervisor = authRef.current?.role === "SUPERVISOR";
+        if (t && (restorePending.current || (!profile && !supervisor))) {
           const p = await loadAll(t);
           if (t !== tokenRef.current) return;
           restorePending.current = false;
           setNotice("");
-          setCurrentTab(!p.onboardingCompleted ? "configuracion" : "inicio");
+          setCurrentTab(!p ? "acompanar" : !p.onboardingCompleted ? "configuracion" : "inicio");
         }
       } catch { /* Se vuelve a intentar; los 401 se gestionan en el cliente de API. */ }
     };
@@ -305,15 +324,42 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     await run(async () => {
       const response = await mentiaApi.login(alias, password);
       const stored = { token: response.accessToken, username: alias.toLowerCase(), role: response.role,
-        renewedAt: Date.now(), expiresAt: Date.now() + response.expiresIn * 1000 };
+        profiles: response.profiles, renewedAt: Date.now(), expiresAt: Date.now() + response.expiresIn * 1000 };
       saveAuth(stored);
       tokenRef.current = stored.token;
       authRef.current = stored;
       setAuth(stored);
       const p = await loadAll(stored.token);
       restorePending.current = false;
-      setCurrentTab(!p.onboardingCompleted ? "configuracion" : "inicio");
+      setCurrentTab(!p ? "acompanar" : !p.onboardingCompleted ? "configuracion" : "inicio");
     });
+  }
+
+  async function switchProfile(next: Role) {
+    const t = tokenRef.current;
+    const previous = authRef.current;
+    if (!t || !previous || previous.role === next) return;
+    try {
+      await run(async () => {
+        if (next === "SUPERVISOR" && !previous.profiles?.includes("SUPERVISOR")) await mentiaApi.enableSupervisorProfile(t);
+        const response = await mentiaApi.switchProfile(t, next);
+        const profiles = response.profiles ?? [...new Set([...(previous.profiles ?? [previous.role]), next])];
+        const stored = { ...previous, token: response.accessToken, role: response.role, profiles,
+          renewedAt: Date.now(), expiresAt: Date.now() + response.expiresIn * 1000 };
+        // El servidor revoca el token anterior: una request que salió con él se reintenta con el nuevo.
+        replaced.current.add(t);
+        saveAuth(stored);
+        authRef.current = stored;
+        tokenRef.current = stored.token;
+        setAuth(stored);
+        setSession(null);
+        setResult(null);
+        const p = await loadAll(stored.token);
+        setCurrentTab(!p ? "acompanar" : !p.onboardingCompleted ? "configuracion" : "inicio");
+      });
+    } catch (error) {
+      fail(error);
+    }
   }
 
   async function logout() {
@@ -450,6 +496,9 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
         role,
         token,
         isAdmin: role === "ADMIN",
+        isSupervisor: role === "SUPERVISOR",
+        profiles: auth?.profiles ?? (role ? [role] : []),
+        switchProfile,
         register: async (alias, password, ageRange) =>
           (await run(() => mentiaApi.register(alias, password, ageRange))).recoveryCode,
         login,

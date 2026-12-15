@@ -21,6 +21,7 @@ export const routes: Record<ScreenTab, string> = {
   juego: "/juego",
   resultado: "/resultado",
   admin: "/panel",
+  acompanar: "/acompanar",
 };
 
 const byPath = new Map(Object.entries(routes).map(([tab, path]) => [path, tab as ScreenTab]));

@@ -21,6 +21,7 @@ const sections: Partial<Record<ScreenTab, string>> = {
   configuracion: "Preferencias",
   evaluacion: "Evaluación inicial",
   admin: "Panel admin",
+  acompanar: "Acompañar",
 };
 
 const themeLabels = { light: "claro", dark: "oscuro", system: "del sistema" } as const;
@@ -32,7 +33,7 @@ const ThemeIcon = { light: Sun, dark: Moon, system: SunMoon } as const;
  */
 export const Header: React.FC = () => {
   const { currentTab, setCurrentTab, userStats } = useApp();
-  const { isAdmin } = useJourney();
+  const { isAdmin, isSupervisor } = useJourney();
   const { theme, toggleTheme } = useTheme();
   const section = sections[currentTab];
   const Icon = ThemeIcon[theme];
@@ -40,7 +41,7 @@ export const Header: React.FC = () => {
   return (
     <header className="app-header">
       <div className="app-header-bar">
-        <button onClick={() => setCurrentTab("inicio")} aria-label="Ir al inicio" className="app-header-brand">
+        <button onClick={() => setCurrentTab(isSupervisor ? "acompanar" : "inicio")} aria-label="Ir al inicio" className="app-header-brand">
           <BrandLogo size="sm" />
           <span className="app-header-brand-text flex flex-col items-start min-w-0">
             <span className="font-display font-semibold text-[17px] leading-none">{APP_NAME}</span>
@@ -49,10 +50,10 @@ export const Header: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="app-header-chips">
+          {!isSupervisor && <div className="app-header-chips">
             <Chip icon={<Flame />} tone="success" label={`Racha de ${userStats.streakDays} ${userStats.streakDays === 1 ? "día" : "días"}`}>{userStats.streakDays}</Chip>
             <Chip icon={<Zap />} label={`Nivel ${userStats.level}`}>{userStats.level}</Chip>
-          </div>
+          </div>}
           <IconButton onClick={toggleTheme} label={`Cambiar tema (ahora: ${themeLabels[theme]})`} title="Cambiar tema" icon={<Icon />} />
           {isAdmin && (
             <IconButton onClick={() => setCurrentTab("admin")} label="Panel admin"
