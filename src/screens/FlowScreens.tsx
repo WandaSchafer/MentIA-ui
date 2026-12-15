@@ -1,4 +1,5 @@
 import { LevelProgress, progressChange } from "../components/LevelProgress";
+import { Celebration } from "../components/Celebration";
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { categoryName, useJourney } from "../context/JourneyContext";
@@ -55,6 +56,7 @@ export function ResultsScreen() {
   return (
     <div className="result-page">
       <UiPanel as="section" tone="highlight" className="result-hero" aria-labelledby="resultado-titulo">
+        {(g?.leveledUp || passed || !!g?.unlockedAchievements.length || result.accuracy >= 0.9) && <Celebration />}
         <Mascot className="result-mascot" greeting={resultReaction(result)} />
         <h1 id="resultado-titulo" className="ui-title" data-level="2">
           {assessmentResult ? "Evaluación completada" : result.type === "TRIAL" ? "Terminaste la prueba" : "Resultado de sesión"}

@@ -8,6 +8,7 @@
 @import "./styles/session.css";
 @import "./styles/screens.css";
 @import "./styles/admin.css";
+@import "./styles/motion.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
 
