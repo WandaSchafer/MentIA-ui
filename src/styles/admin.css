@@ -5,7 +5,7 @@
 @layer components {
   /* Página aparte /admin: tiene su propio fondo porque no pasa por el marco de la app. */
   .admin-root { position: relative; min-height: 100dvh; color: var(--text-primary); isolation: isolate; }
-  .admin-page { max-width: 1200px; padding-top: 1.5rem; padding-bottom: 3rem; }
+  .admin-page { padding-top: 1.5rem; padding-bottom: 3rem; }
   .admin-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
   .admin-eyebrow { font-size: 0.85rem; font-weight: 600; color: var(--action-text); }
   .admin-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
