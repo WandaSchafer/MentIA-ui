@@ -68,7 +68,8 @@ export type ExerciseType =
   | "N_BACK"
   | "AUDITORY_SEQUENCE";
 
-export interface TokenResponse { accessToken: string; tokenType: string; expiresIn: number; role: Role }
+/** `profiles`: perfiles a los que puede cambiar la cuenta, empezando por su tipo de cuenta (E2-02). */
+export interface TokenResponse { accessToken: string; tokenType: string; expiresIn: number; role: Role; profiles?: Role[] }
 export interface Profile {
   ageRange: AgeRange;
   educationLevel?: string | null;
@@ -219,6 +220,11 @@ export interface ConsistencyReport {
   groups: ConsistencyGroup[];
 }
 
+/** Vínculo de acompañamiento (E2-03): `username` es el alias de la otra persona. */
+export interface SupervisionLink { linkId: string; username: string; since: string }
+export interface SupervisedSummary extends SupervisionLink { progress: ProgressSummary; achievements: Achievement[] }
+export interface SupervisionInvite { code: string; expiresAt: string }
+
 export interface PushConfig { enabled: boolean; publicKey: string | null }
 export interface TestPushResult { devices: number; sent: number; removed: number; failed: number; failures?: Record<string, number> }
 
@@ -243,6 +249,23 @@ export const mentiaApi = {
     }),
   regenerateRecoveryCode: (token: string, password: string) =>
     apiRequest<{ recoveryCode: string }>("/auth/recovery/regenerate", { method: "POST", body: json({ password }) }, token),
+
+  /** Suma el perfil acompañante a la cuenta; no cambia el perfil activo. */
+  enableSupervisorProfile: (token: string) => apiRequest<void>("/auth/profiles/supervisor", { method: "POST" }, token),
+  /** Token nuevo con el perfil pedido; el servidor revoca el anterior. */
+  switchProfile: (token: string, profile: Role) =>
+    apiRequest<TokenResponse>("/auth/switch-profile", { method: "POST", body: json({ profile }) }, token),
+
+  // Acompañamiento (E2-03). El supervisado invita con un código; el acompañante lo ingresa.
+  createSupervisionInvite: (token: string) => apiRequest<SupervisionInvite>("/supervision/invites", { method: "POST" }, token),
+  acceptSupervisionInvite: (token: string, code: string) =>
+    apiRequest<SupervisionLink>("/supervision/links", { method: "POST", body: json({ code }) }, token),
+  revokeSupervisionLink: (token: string, linkId: string) =>
+    apiRequest<void>(`/supervision/links/${encodeURIComponent(linkId)}`, { method: "DELETE" }, token),
+  supervised: (token: string) => apiRequest<SupervisionLink[]>("/supervision/supervised", {}, token),
+  supervisedSummary: (token: string, linkId: string) =>
+    apiRequest<SupervisedSummary>(`/supervision/supervised/${encodeURIComponent(linkId)}/summary`, {}, token),
+  supervisors: (token: string) => apiRequest<SupervisionLink[]>("/supervision/supervisors", {}, token),
 
   profile: (token: string) => apiRequest<Profile>("/profile", {}, token),
   updateProfile: (token: string, profile: ProfileUpdate) =>

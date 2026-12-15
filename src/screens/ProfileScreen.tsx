@@ -8,6 +8,7 @@ import { categoryName, useJourney } from "../context/JourneyContext";
 import { ApiError } from "../services/api";
 import { APP_NAME } from "../brand";
 import { ColorSettings } from "../components/ColorSettings";
+import { ProfileSwitch } from "../components/ProfileSwitch";
 import { useGuidedExplanations, type ExplanationStyle } from "../hooks/useGuidedExplanations";
 import { Button, Chip, Panel as UiPanel, Segmented, TextField } from "../ui";
 
@@ -23,7 +24,7 @@ const explanationStyles: { value: ExplanationStyle; label: string }[] = [
 ];
 
 export const ProfileScreen: React.FC = () => {
-  const { logout, minutes, assessed, goals, categories, regenerateRecoveryCode, busy, isAdmin } = useJourney();
+  const { logout, minutes, assessed, goals, categories, regenerateRecoveryCode, busy, isAdmin, isSupervisor } = useJourney();
   const { userStats, setCurrentTab } = useApp();
   const { theme, setTheme } = useTheme();
   const { style: explanations, setStyle: setExplanations } = useGuidedExplanations();
@@ -54,17 +55,19 @@ export const ProfileScreen: React.FC = () => {
             <span className="account-avatar" aria-hidden="true">{userStats.name.charAt(0).toUpperCase()}</span>
             <div>
               <h2>{userStats.name}</h2>
-              <p>{userStats.name !== userStats.username ? `${userStats.username} · ` : ""}{userStats.title}</p>
+              <p>{isSupervisor ? "Perfil acompañante" : <>{userStats.name !== userStats.username ? `${userStats.username} · ` : ""}{userStats.title}</>}</p>
             </div>
           </div>
-          <div className="progress-stats">
+          {!isSupervisor && <div className="progress-stats">
             <div><strong>{userStats.level}</strong><span>Nivel · {userStats.xp} XP</span></div>
             <div><strong>{userStats.streakDays}</strong><span>Días de racha</span></div>
             <div><strong>{userStats.completedActivities}</strong><span>Sesiones</span></div>
-          </div>
+          </div>}
         </UiPanel>
 
-        <UiPanel as="section" className="screen-section" aria-labelledby="preferencias-titulo">
+        <ProfileSwitch />
+
+        {!isSupervisor && <UiPanel as="section" className="screen-section" aria-labelledby="preferencias-titulo">
           <div className="account-head">
             <div>
               <h2 id="preferencias-titulo">Preferencias de entrenamiento</h2>
@@ -87,23 +90,27 @@ export const ProfileScreen: React.FC = () => {
               </div>
             </div>
           </div>
-        </UiPanel>
+        </UiPanel>}
 
         <UiPanel as="section" className="screen-section" aria-labelledby="apariencia-titulo">
           <div className="account-head">
             <div>
               <h2 id="apariencia-titulo">Apariencia</h2>
-              <p>Elegí el tema y cómo querés que se expliquen los juegos. «Sistema» sigue el tema de tu dispositivo.</p>
+              <p>{isSupervisor ? "Elegí el tema. «Sistema» sigue el tema de tu dispositivo."
+                : "Elegí el tema y cómo querés que se expliquen los juegos. «Sistema» sigue el tema de tu dispositivo."}</p>
             </div>
           </div>
           <Segmented label="Tema" options={[...themes]} value={theme} onChange={setTheme} />
-          <Segmented label="Explicaciones de los juegos" options={explanationStyles} value={explanations} onChange={setExplanations} />
-          <p className="screen-note">
-            «Paso a paso» explica cada juego en pasos numerados, con letra más grande, un ejemplo que avanza cuando vos
-            querés y unos segundos para prepararte antes de empezar.
-          </p>
+          {!isSupervisor && <>
+            <Segmented label="Explicaciones de los juegos" options={explanationStyles} value={explanations} onChange={setExplanations} />
+            <p className="screen-note">
+              «Paso a paso» explica cada juego en pasos numerados, con letra más grande, un ejemplo que avanza cuando vos
+              querés y unos segundos para prepararte antes de empezar.
+            </p>
+          </>}
         </UiPanel>
 
+        {!isSupervisor && <>
         <UiPanel as="section" className="screen-section" aria-labelledby="colores-titulo">
           <div className="account-head">
             <div>
@@ -127,6 +134,7 @@ export const ProfileScreen: React.FC = () => {
         </UiPanel>
 
         <ReminderCard />
+        </>}
         <InstallAppCard />
 
         <UiPanel as="section" className="screen-section" aria-labelledby="acceso-titulo">

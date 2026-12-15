@@ -2,6 +2,7 @@ import { useVisibleViewport } from "./hooks/useVisibleViewport";
 import { InstallAppProvider } from "./components/InstallApp";
 import { AdminMetricsScreen } from "./screens/AdminMetricsScreen";
 import { LibraryScreen } from "./screens/LibraryScreen";
+import { SupervisorScreen } from "./screens/SupervisorScreen";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -17,7 +18,7 @@ import { BarChart3, History, Award } from "lucide-react";
 import { HomeScreen } from "./screens/HomeScreen";
 import { GameSessionScreen } from "./screens/GameSessionScreen";
 import { ProgressScreen } from "./screens/ProgressScreen";
-import { JourneyProvider, useJourney } from "./context/JourneyContext";
+import { JourneyProvider, supervisorTabs, useJourney } from "./context/JourneyContext";
 import { AuthScreen, ConfigurationScreen, TrainingScreen, WelcomeScreen } from "./screens/AccessScreens";
 import {
   ResultsScreen,
@@ -36,6 +37,10 @@ const MainLayout: React.FC = () => {
     if (!journey.ready) return;
     if (!journey.username && !publicTabs.includes(currentTab))
       setCurrentTab("ingreso");
+    else if (journey.username && journey.isSupervisor && !supervisorTabs.includes(currentTab))
+      setCurrentTab("acompanar");
+    else if (journey.username && !journey.isSupervisor && currentTab === "acompanar")
+      setCurrentTab("inicio");
     else if (
       journey.username &&
       journey.profile &&
@@ -45,7 +50,7 @@ const MainLayout: React.FC = () => {
       setCurrentTab("configuracion");
     else if (journey.username && currentTab === "juego" && !journey.session)
       setCurrentTab("entrenar");
-  }, [currentTab, journey.ready, journey.username, journey.profile, journey.configured, journey.session]);
+  }, [currentTab, journey.ready, journey.username, journey.profile, journey.configured, journey.session, journey.isSupervisor]);
   const { isDark } = useTheme();
 
   const renderActiveScreen = () => {
@@ -79,6 +84,8 @@ const MainLayout: React.FC = () => {
         return <ProfileScreen />;
       case "admin":
         return <AdminScreen />;
+      case "acompanar":
+        return <SupervisorScreen />;
       default:
         return <HomeScreen />;
     }

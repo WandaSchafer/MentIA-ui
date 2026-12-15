@@ -19,7 +19,8 @@ export type ScreenTab =
   | "resultado"
   | "historial"
   | "logros"
-  | "admin";
+  | "admin"
+  | "acompanar";
 
 export type AppTheme = "dark" | "light" | "system";
 

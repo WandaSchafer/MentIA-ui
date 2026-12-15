@@ -5,11 +5,20 @@ import { vi } from "vitest";
  * (openapi.yaml del backend) y los mismos códigos de error. Cada sesión trae dos actividades de
  * "Secuencia inversa" con un único símbolo, así el test sabe la respuesta correcta.
  */
-export interface FakeUser { password: string; role: "USER" | "ADMIN"; profile: Record<string, unknown>; hasLevels: boolean }
+export interface FakeUser {
+  password: string; role: "USER" | "ADMIN"; profile: Record<string, unknown>; hasLevels: boolean;
+  /** Perfil acompañante activado en la cuenta (E2-02). */
+  supervisor?: boolean;
+}
 
 export function installFakeApi() {
   const users = new Map<string, FakeUser>();
   const tokens = new Map<string, string>();
+  /** Perfil activo de cada token; sin entrada, el tipo de cuenta. */
+  const active = new Map<string, string>();
+  /** Personas que acompaña cada cuenta y códigos de invitación válidos (código → alias del supervisado). */
+  const supervised = new Map<string, { linkId: string; username: string; since: string }[]>();
+  const invites = new Map<string, string>();
   const sessions = new Map<string, Record<string, unknown>>();
   const history: Record<string, unknown>[] = [];
   const calls: { method: string; path: string; body?: unknown }[] = [];
@@ -40,6 +49,7 @@ export function installFakeApi() {
     sessions.set(id, session);
     return session;
   }
+  const profilesOf = (u: FakeUser) => (u.supervisor ? [u.role, "SUPERVISOR"] : [u.role]);
   const view = (s: Record<string, unknown>) => {
     const { username: _u, attempts: _a, ...rest } = s;
     return rest;
@@ -68,7 +78,7 @@ export function installFakeApi() {
       if (!found || found.password !== body.password) return problem(401, "INVALID_CREDENTIALS", "El nombre de usuario o la contraseña no son correctos.");
       const token = `token-${++counter}`;
       tokens.set(token, body.username);
-      return ok({ accessToken: token, tokenType: "Bearer", expiresIn: 2592000, role: found.role });
+      return ok({ accessToken: token, tokenType: "Bearer", expiresIn: 2592000, role: found.role, profiles: profilesOf(found) });
     }
     if (method === "POST" && path === "/auth/recovery/reset") {
       const found = users.get(body.username);
@@ -79,12 +89,46 @@ export function installFakeApi() {
     if (!user || !username) return problem(401, "UNAUTHORIZED", "Necesitás iniciar sesión para acceder a este recurso.");
 
     if (method === "POST" && path === "/auth/logout") { tokens.delete(auth!); return ok(null, 204); }
+    const role = active.get(auth!) ?? user.role;
     if (method === "POST" && path === "/auth/refresh") {
       const token = `token-${++counter}`;
       tokens.set(token, username);
+      active.set(token, role);
       tokens.delete(auth!);
-      return ok({ accessToken: token, tokenType: "Bearer", expiresIn: 2592000, role: user.role });
+      return ok({ accessToken: token, tokenType: "Bearer", expiresIn: 2592000, role, profiles: profilesOf(user) });
     }
+    if (method === "POST" && path === "/auth/profiles/supervisor") { user.supervisor = true; return ok(null, 204); }
+    if (method === "POST" && path === "/auth/switch-profile") {
+      if (!profilesOf(user).includes(body.profile)) return problem(403, "PROFILE_NOT_AVAILABLE", "Ese perfil no está disponible.");
+      const token = `token-${++counter}`;
+      tokens.set(token, username);
+      active.set(token, body.profile);
+      tokens.delete(auth!);
+      return ok({ accessToken: token, tokenType: "Bearer", expiresIn: 2592000, role: body.profile, profiles: profilesOf(user) });
+    }
+    if (path.startsWith("/supervision/")) {
+      if (role !== "SUPERVISOR") return problem(403, "FORBIDDEN", "No tenés acceso a este recurso.");
+      const list = supervised.get(username) ?? [];
+      supervised.set(username, list);
+      if (method === "GET" && path === "/supervision/supervised") return ok(list);
+      if (method === "POST" && path === "/supervision/links") {
+        const who = invites.get(String(body.code).toUpperCase());
+        if (!who) return problem(400, "INVALID_INVITE", "El código no es válido o ya venció.");
+        if (list.some((l) => l.username === who)) return problem(409, "LINK_EXISTS", "Ya acompañás a esa persona.");
+        invites.delete(String(body.code).toUpperCase());
+        const link = { linkId: `link-${++counter}`, username: who, since: "2026-12-01T12:00:00Z" };
+        list.push(link);
+        return ok(link, 201);
+      }
+      const summary = path.match(/^\/supervision\/supervised\/([^/]+)\/summary$/);
+      const link = list.find((l) => l.linkId === (summary?.[1] ?? path.split("/").pop()));
+      if (!link) return problem(404, "LINK_NOT_FOUND", "No encontramos ese vínculo.");
+      if (summary) return ok({ ...link, progress: { sessionsCompleted: 9, sessionsAbandoned: 0, activeDaysLast30: 6, currentStreakDays: 3, lastSessionAt: new Date().toISOString(), dailyGoal: { target: 1, completedToday: 1 } },
+        achievements: [{ code: "FIRST_SESSION", name: "Primer paso", description: "x", unlocked: true, unlockedAt: "2026-12-02T12:00:00Z" }, { code: "STREAK_7", name: "Una semana seguida", description: "x", unlocked: false }] });
+      if (method === "DELETE") { list.splice(list.indexOf(link), 1); return ok(null, 204); }
+    }
+    // Como el servidor: el perfil acompañante no usa los endpoints de entrenamiento.
+    if (role === "SUPERVISOR" && !path.startsWith("/auth/")) return problem(403, "FORBIDDEN", "No tenés acceso a este recurso.");
     if (method === "POST" && path === "/auth/recovery/regenerate") {
       if (body.password !== user.password) return problem(401, "INVALID_CREDENTIALS", "La contraseña no es correcta.");
       return ok({ recoveryCode: "NUEVO-CODIG-OPARA-PROBA" });
@@ -163,5 +207,5 @@ export function installFakeApi() {
   });
 
   vi.stubGlobal("fetch", fetchMock);
-  return { users, calls, fetchMock };
+  return { users, calls, fetchMock, invites };
 }
