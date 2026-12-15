@@ -2,6 +2,9 @@ import React from "react";
 import type { ExerciseType, SessionItem } from "../services/api";
 import { modifierOf, num, roundLimitMs, type Modifier, type GameProps } from "./common";
 import { GridGame } from "./GridGame";
+import { MemoryPairsGame } from "./MemoryPairsGame";
+import { SpeedMatchGame } from "./SpeedMatchGame";
+import { SymbolSearchGame } from "./SymbolSearchGame";
 import { NBackGame } from "./NBackGame";
 import { OddOneOutGame } from "./OddOneOutGame";
 import { RecognitionGame } from "./RecognitionGame";
@@ -17,6 +20,9 @@ const games: Record<ExerciseType, React.FC<GameProps>> = {
   REVERSE_SEQUENCE: SequenceGame,
   N_BACK: NBackGame,
   AUDITORY_SEQUENCE: SequenceGame,
+  MEMORY_PAIRS: MemoryPairsGame,
+  SYMBOL_SEARCH: SymbolSearchGame,
+  SPEED_MATCH: SpeedMatchGame,
 };
 
 export const exerciseNames: Record<ExerciseType, string> = {
@@ -27,6 +33,9 @@ export const exerciseNames: Record<ExerciseType, string> = {
   REVERSE_SEQUENCE: "Secuencia inversa",
   N_BACK: "N-back",
   AUDITORY_SEQUENCE: "Secuencia de sonidos",
+  MEMORY_PAIRS: "Pares",
+  SYMBOL_SEARCH: "Buscar el símbolo",
+  SPEED_MATCH: "¿Igual al anterior?",
 };
 
 export function Game(props: GameProps) {
