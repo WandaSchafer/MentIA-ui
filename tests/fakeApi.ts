@@ -6,7 +6,7 @@ import { vi } from "vitest";
  * "Secuencia inversa" con un único símbolo, así el test sabe la respuesta correcta.
  */
 export interface FakeUser {
-  password: string; role: "USER" | "ADMIN"; profile: Record<string, unknown>; hasLevels: boolean;
+  password: string; role: "USER" | "ADMIN" | "SUPERVISED"; profile: Record<string, unknown>; hasLevels: boolean;
   /** Perfil acompañante activado en la cuenta (E2-02). */
   supervisor?: boolean;
 }
@@ -105,6 +105,24 @@ export function installFakeApi() {
       active.set(token, body.profile);
       tokens.delete(auth!);
       return ok({ accessToken: token, tokenType: "Bearer", expiresIn: 2592000, role: body.profile, profiles: profilesOf(user) });
+    }
+    if (path.startsWith("/supervision/") && role === "SUPERVISED") {
+      // Quienes acompañan a esta persona: vínculos que la nombran en cualquier lista de acompañante.
+      const mine = [...supervised.entries()].flatMap(([who, list]) => list.filter((l) => l.username === username).map((l) => ({ ...l, username: who })));
+      if (method === "GET" && path === "/supervision/supervisors") return ok(mine);
+      if (method === "POST" && path === "/supervision/invites") {
+        const code = `INV${++counter}-ABCDE`;
+        invites.set(code, username);
+        return ok({ code, expiresAt: "2026-12-16T12:00:00Z" }, 201);
+      }
+      if (method === "DELETE") {
+        const id = path.split("/").pop();
+        for (const list of supervised.values()) {
+          const index = list.findIndex((l) => l.linkId === id && l.username === username);
+          if (index >= 0) { list.splice(index, 1); return ok(null, 204); }
+        }
+        return problem(404, "LINK_NOT_FOUND", "No encontramos ese vínculo.");
+      }
     }
     if (path.startsWith("/supervision/")) {
       if (role !== "SUPERVISOR") return problem(403, "FORBIDDEN", "No tenés acceso a este recurso.");
@@ -207,5 +225,5 @@ export function installFakeApi() {
   });
 
   vi.stubGlobal("fetch", fetchMock);
-  return { users, calls, fetchMock, invites };
+  return { users, calls, fetchMock, invites, supervised };
 }

@@ -31,6 +31,8 @@ interface Journey {
   isAdmin: boolean;
   /** Perfil acompañante activo: no entrena, solo sigue a las personas que lo invitaron. */
   isSupervisor: boolean;
+  /** Perfil supervisado: ve la versión simplificada de la app. */
+  isSupervised: boolean;
   /** Perfiles a los que puede cambiar la cuenta; el primero es su tipo de cuenta. */
   profiles: Role[];
   /** Cambia el perfil activo. Pasar a SUPERVISOR lo activa en la cuenta si todavía no lo tenía. */
@@ -497,6 +499,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
         token,
         isAdmin: role === "ADMIN",
         isSupervisor: role === "SUPERVISOR",
+        isSupervised: role === "SUPERVISED",
         profiles: auth?.profiles ?? (role ? [role] : []),
         switchProfile,
         register: async (alias, password, ageRange) =>

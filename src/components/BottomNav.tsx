@@ -17,6 +17,9 @@ const navItems: { tab: ScreenTab; label: string; Icon: LucideIcon; main?: boolea
   { tab: "perfil", label: "Perfil", Icon: UserRound },
 ];
 
+/** Supervisado: sin la biblioteca, para que el camino sea siempre el mismo. */
+const simpleItems = navItems.filter((item) => item.tab !== "biblioteca");
+
 /** El perfil acompañante no entrena: solo ve a quienes acompaña y su perfil. */
 const supervisorItems: typeof navItems = [
   { tab: "acompanar", label: "Acompañar", Icon: HeartHandshake },
@@ -29,7 +32,7 @@ const supervisorItems: typeof navItems = [
  */
 export const BottomNav: React.FC = () => {
   const { currentTab, setCurrentTab } = useApp();
-  const { isSupervisor } = useJourney();
+  const { isSupervisor, isSupervised } = useJourney();
   const home: ScreenTab = isSupervisor ? "acompanar" : "inicio";
   if (!navigationTabs.includes(currentTab) || currentTab === "admin") return null;
 
@@ -40,7 +43,7 @@ export const BottomNav: React.FC = () => {
           <BrandLogo size="sm" />
           <span aria-hidden="true">{APP_NAME}</span>
         </button>
-        {(isSupervisor ? supervisorItems : navItems).map(({ tab, label, Icon, main }) => {
+        {(isSupervisor ? supervisorItems : isSupervised ? simpleItems : navItems).map(({ tab, label, Icon, main }) => {
           const isActive = currentTab === tab || (tab === "progreso" && ["historial", "logros", "resultado"].includes(currentTab));
           return (
             <button key={tab} aria-current={isActive ? "page" : undefined} onClick={() => setCurrentTab(tab)}

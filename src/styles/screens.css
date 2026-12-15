@@ -191,6 +191,11 @@
   .supervised-remove-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .supervised-remove-confirm.ui-button { background: var(--danger); color: #ffffff; }
   .profile-switch { display: flex; flex-direction: column; gap: 0.75rem; }
+  .supervisor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: var(--size-radius-cell); background: var(--surface-sunken); border: 1px solid var(--border-glass); }
+  .supervisor-row .supervised-person-text { flex: 1 1 8rem; }
+  .supervisor-row-remove.flow-link { color: var(--danger); min-height: 44px; padding-inline: 0.5rem; }
+  .invite-code { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; border-radius: var(--size-radius-cell); border: 1px dashed var(--action-text); }
+  .invite-code .account-code { font-size: 1.5rem; letter-spacing: 0.08em; text-align: center; }
 
   @container app-content (min-width: 1000px) {
     .supervisor-layout { grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr); grid-template-rows: auto 1fr; }
