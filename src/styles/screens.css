@@ -118,6 +118,27 @@
   .account-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .account-code { font-weight: 700; font-size: 1.2rem; letter-spacing: 0.04em; overflow-wrap: anywhere; padding: 0.9rem 1rem; border-radius: var(--size-radius-cell); background: var(--surface-sunken); }
   .account-logout { color: var(--danger); }
+  /* Colores de los juegos (daltonismo). */
+  .color-settings { display: flex; flex-direction: column; gap: 0.75rem; container: color-settings / inline-size; }
+  .color-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; border: 0; padding: 0; margin: 0; }
+  .color-options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .color-option {
+    display: flex; align-items: center; gap: 0.8rem; min-height: 64px; padding: 0.75rem 1rem; cursor: pointer;
+    border-radius: var(--size-radius-cell); background: var(--surface-sunken); border: 2px solid transparent;
+  }
+  .color-option input { position: absolute; opacity: 0; pointer-events: none; }
+  .color-option:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .color-option[data-checked] { border-color: var(--action); background: color-mix(in srgb, var(--action) 14%, var(--surface-sunken)); }
+  .color-option-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-glass-strong); color: var(--action-text); }
+  .color-option-icon svg { width: 18px; height: 18px; }
+  .color-option-text { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; min-width: 0; }
+  .color-option-text strong { font-weight: 600; }
+  .color-option-text span { font-size: 0.85rem; color: var(--text-secondary); }
+  .color-option-check { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; color: transparent; border: 2px solid var(--border-strong); }
+  .color-option[data-checked] .color-option-check { background: var(--action); border-color: var(--action); color: var(--text-on-action); }
+  .color-option-check svg { width: 16px; height: 16px; }
+  .color-options:disabled .color-option { opacity: 0.6; cursor: default; }
+  @container color-settings (min-width: 640px) { .color-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .account-footer { text-align: center; font-size: 0.8rem; color: var(--text-secondary); }
   .account-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
   .account-head > div { display: flex; flex-direction: column; gap: 0.25rem; }

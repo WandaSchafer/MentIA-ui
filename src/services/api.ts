@@ -76,12 +76,19 @@ export interface Profile {
   goals: string[];
   onboardingCompleted: boolean;
   assessmentCompleted: boolean;
+  /** Paleta de los juegos y ocultar los juegos de color (E2-13). Opcionales para convivir con una API anterior. */
+  colorPalette?: ColorPalette;
+  hideColorGames?: boolean;
 }
+/** Preferencia de juego, no un dato de salud. */
+export type ColorPalette = "DEFAULT" | "RED_GREEN_SAFE" | "BLUE_YELLOW_SAFE" | "HIGH_CONTRAST";
 export interface ProfileUpdate {
   ageRange?: AgeRange;
   sessionMinutes?: number;
   goals?: string[];
   onboardingCompleted?: boolean;
+  colorPalette?: ColorPalette;
+  hideColorGames?: boolean;
 }
 export interface Category { code: string; name: string; description?: string; mvp: boolean }
 export interface PerformanceProfile {

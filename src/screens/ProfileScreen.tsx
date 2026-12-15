@@ -7,6 +7,7 @@ import { useTheme } from "../context/ThemeContext";
 import { categoryName, useJourney } from "../context/JourneyContext";
 import { ApiError } from "../services/api";
 import { APP_NAME } from "../brand";
+import { ColorSettings } from "../components/ColorSettings";
 import { useGuidedExplanations, type ExplanationStyle } from "../hooks/useGuidedExplanations";
 import { Button, Chip, Panel as UiPanel, Segmented, TextField } from "../ui";
 
@@ -101,6 +102,16 @@ export const ProfileScreen: React.FC = () => {
             «Paso a paso» explica cada juego en pasos numerados, con letra más grande, un ejemplo que avanza cuando vos
             querés y unos segundos para prepararte antes de empezar.
           </p>
+        </UiPanel>
+
+        <UiPanel as="section" className="screen-section" aria-labelledby="colores-titulo">
+          <div className="account-head">
+            <div>
+              <h2 id="colores-titulo">Colores de los juegos</h2>
+              <p>Si te cuesta distinguir algunos colores, elegí una paleta segura o escondé los juegos de colores.</p>
+            </div>
+          </div>
+          <ColorSettings />
         </UiPanel>
 
         <UiPanel as="section" className="screen-section" aria-labelledby="evaluacion-titulo">
