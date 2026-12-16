@@ -72,7 +72,7 @@ export const HomeScreen: React.FC = () => {
             <div className="home-goal-top">
               <div className="flex flex-col gap-5">
                 <h2 id="meta-dia" className="text-secondary font-semibold">Meta del día</h2>
-                <Stat value={goal.done} unit={goal.unit} label={goal.label} />
+                <Stat animate value={goal.done} unit={goal.unit} label={goal.label} />
               </div>
               <ProgressRing value={goalPercent} label="Meta del día" size={112} thickness={11} tone={goalReached ? "success" : "default"} className="home-goal-ring" />
             </div>
@@ -90,7 +90,7 @@ export const HomeScreen: React.FC = () => {
           <div className="home-stats">
             <Panel as="section" size="md" aria-label="Racha" className="flex flex-col gap-4">
               <Chip icon={<Flame />} tone="success">Racha</Chip>
-              <Stat size="md" value={streak} unit={streak === 1 ? " día" : " días"} />
+              <Stat animate size="md" value={streak} unit={streak === 1 ? " día" : " días"} />
               <ol className="home-week-dots" aria-label="Días entrenados esta semana">
                 {week.map((d) => (
                   <li key={d.name} data-done={d.sessions > 0 || undefined} data-today={d.isToday || undefined}
@@ -102,7 +102,7 @@ export const HomeScreen: React.FC = () => {
             </Panel>
             <Panel as="section" size="md" aria-label="Nivel" className="flex flex-col gap-4">
               <Chip icon={<Zap />}>Nivel</Chip>
-              <Stat size="md" value={userStats.level} />
+              <Stat animate size="md" value={userStats.level} />
               {gamification ? (
                 <div className="flex flex-col gap-2">
                   <ProgressBar tone="xp" label={`XP del nivel ${gamification.level}`} value={gamification.xpIntoLevel}

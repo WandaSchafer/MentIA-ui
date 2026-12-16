@@ -40,6 +40,7 @@ export function ProgressRing({ value, label, size = 96, thickness = 10, tone = "
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - clamped / 100)}
+          style={{ "--ring-c": circumference } as React.CSSProperties}
         />
       </svg>
       <span className="ui-ring-label" aria-hidden="true">{children ?? `${clamped}%`}</span>

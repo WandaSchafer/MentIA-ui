@@ -1,0 +1,82 @@
+/*
+ * Movimiento de la app: entradas suaves de cada pantalla y de sus tarjetas, anillos y barras que se llenan al
+ * aparecer, y pequeños rebotes al tocar. Todo se apaga con «reducir movimiento» del sistema.
+ */
+@layer components {
+  /* Cada pantalla entra subiendo un poco (el contenido se vuelve a montar al cambiar de sección). */
+  .app-content > * { animation: screen-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes screen-in { from { opacity: 0; transform: translateY(12px); } }
+
+  /* Tarjetas de a una, con un pequeño escalonado. */
+  .home-greeting, .home-column > *, .simple-home-grid > *, .screen-grid > *, .supervisor-layout > *,
+  .history-list > *, .achievement-list > * {
+    animation: rise-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--rise, 0) * 55ms + 60ms);
+  }
+  :is(.home-column, .simple-home-grid, .screen-grid, .supervisor-layout, .history-list, .achievement-list) > :nth-child(2) { --rise: 1; }
+  :is(.home-column, .simple-home-grid, .screen-grid, .supervisor-layout, .history-list, .achievement-list) > :nth-child(3) { --rise: 2; }
+  :is(.home-column, .simple-home-grid, .screen-grid, .supervisor-layout, .history-list, .achievement-list) > :nth-child(4) { --rise: 3; }
+  :is(.home-column, .simple-home-grid, .screen-grid, .supervisor-layout, .history-list, .achievement-list) > :nth-child(5) { --rise: 4; }
+  :is(.home-column, .simple-home-grid, .screen-grid, .supervisor-layout, .history-list, .achievement-list) > :nth-child(n + 6) { --rise: 5; }
+  .home-column:last-child > * { animation-delay: calc((var(--rise, 0) + 2) * 55ms + 60ms); }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
+  /* Anillos y barras se llenan al aparecer. */
+  .ui-ring-value { animation: ring-draw 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
+  @keyframes ring-draw { from { stroke-dashoffset: var(--ring-c); } }
+  .ui-progress > span, .level-progress > span { animation: bar-grow 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both; }
+  @keyframes bar-grow { from { width: 0; } }
+
+  /* Racha: los días entrenados se encienden en cadena. */
+  .home-week-dots li[data-done], .simple-home-week li[data-done] { animation: dot-pop 0.4s ease-out both; }
+  .home-week-dots li:nth-child(2), .simple-home-week li:nth-child(2) { animation-delay: 0.05s; }
+  .home-week-dots li:nth-child(3), .simple-home-week li:nth-child(3) { animation-delay: 0.1s; }
+  .home-week-dots li:nth-child(4), .simple-home-week li:nth-child(4) { animation-delay: 0.15s; }
+  .home-week-dots li:nth-child(5), .simple-home-week li:nth-child(5) { animation-delay: 0.2s; }
+  .home-week-dots li:nth-child(6), .simple-home-week li:nth-child(6) { animation-delay: 0.25s; }
+  .home-week-dots li:nth-child(7), .simple-home-week li:nth-child(7) { animation-delay: 0.3s; }
+  @keyframes dot-pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+  .home-week-bar > span { animation: bar-rise 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.25s both; }
+  @keyframes bar-rise { from { height: 0; } }
+
+  /* Navegación: el ícono elegido rebota y Entrenar «respira» con un brillo suave. */
+  .navigation-item[aria-current="page"] .navigation-icon { animation: nav-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes nav-pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+  .navigation-item[data-main] .navigation-icon { animation: main-glow 3.2s ease-in-out infinite; }
+  @keyframes main-glow {
+    50% { box-shadow: 0 8px 28px color-mix(in srgb, var(--action) 70%, transparent), 0 0 0 6px color-mix(in srgb, var(--action) 14%, transparent); }
+  }
+  .navigation-item:active .navigation-icon { transform: scale(0.9); }
+
+  /* Tarjetas que se tocan: se levantan un poco. */
+  .ui-row, .history-item, .achievement { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.15s ease, background-color 0.15s ease; }
+  .ui-row:hover:not(:disabled), button.history-item:hover { transform: translateY(-2px); }
+  .achievement[data-unlocked] .achievement-icon { position: relative; overflow: hidden; }
+  .achievement[data-unlocked] .achievement-icon::after {
+    content: ""; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 40%, #ffffff99 50%, transparent 60%);
+    animation: shine 3.5s ease-in-out 0.8s infinite;
+  }
+  @keyframes shine { 0% { transform: translateX(-60%); } 30%, 100% { transform: translateX(60%); } }
+
+  /* Festejo del resultado: papelitos menta y azules que saltan una vez. */
+  .celebration { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .celebration > span {
+    position: absolute; left: 50%; top: 38%; width: 9px; height: 14px; border-radius: 3px; opacity: 0;
+    background: var(--c, var(--palette-mint));
+    animation: confetti 1.4s cubic-bezier(0.2, 0.6, 0.3, 1) var(--d, 0s) forwards;
+  }
+  @keyframes confetti {
+    0% { opacity: 1; transform: translate(-50%, 0) rotate(0); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) rotate(var(--r)); }
+  }
+  .result-hero { position: relative; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-content > *, .home-greeting, .home-column > *, .simple-home-grid > *, .screen-grid > *, .supervisor-layout > *,
+    .history-list > *, .achievement-list > *, .ui-ring-value, .ui-progress > span, .level-progress > span,
+    .home-week-dots li, .simple-home-week li, .home-week-bar > span, .navigation-item .navigation-icon,
+    .achievement-icon::after, .celebration { animation: none !important; }
+    .celebration { display: none; }
+    .ui-row:hover, button.history-item:hover { transform: none; }
+  }
+}
