@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import { Button, Panel as UiPanel } from "../ui";
 
 type InstallPrompt = Event & {
   prompt(): Promise<void>;
@@ -54,15 +56,16 @@ export function InstallAppCard() {
     }
   }
   return (
-    <section className="flow-card mb-4">
-      <div className="flex items-center gap-3 mb-3">
-        <img src="/icons/icon-192.png" alt="" width="44" height="44" className="rounded-xl" />
-        <h3 className="font-space font-bold">MentIA en tu dispositivo</h3>
+    <UiPanel as="section" className="screen-section" aria-labelledby="instalar-titulo">
+      <div className="account-head">
+        <div>
+          <h2 id="instalar-titulo">MentIA en tu dispositivo</h2>
+          <p>Agregá MentIA con su nombre y logo para abrirla desde tu computadora o celular.</p>
+        </div>
       </div>
-      <p className="text-sm mb-3">Agregá MentIA con su nombre y logo para abrirla desde tu computadora o celular.</p>
-      {prompt ? <button className="flow-primary" disabled={busy} onClick={install}>{busy ? "Abriendo…" : "Instalar MentIA"}</button>
-        : <p className="text-sm">En Chrome o Edge, abrí el menú y buscá la opción de instalar esta app. En iPhone o iPad, abrí MentIA en Safari y elegí Compartir → Agregar a inicio.</p>}
-      {error && <p className="text-sm mt-2" role="alert">{error}</p>}
-    </section>
+      {prompt ? <Button icon={<Download size={18} aria-hidden="true" />} disabled={busy} onClick={install}>{busy ? "Abriendo…" : "Instalar MentIA"}</Button>
+        : <p className="screen-note">En Chrome o Edge, abrí el menú y buscá la opción de instalar esta app. En iPhone o iPad, abrí MentIA en Safari y elegí Compartir → Agregar a inicio.</p>}
+      {error && <p className="screen-note" role="alert">{error}</p>}
+    </UiPanel>
   );
 }
