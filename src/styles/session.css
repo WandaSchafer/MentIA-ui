@@ -133,6 +133,73 @@
   @keyframes phase-pop { 0% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.04); } 100% { transform: scale(1); } }
   @keyframes phase-flash { 0% { background: color-mix(in srgb, var(--action) 22%, transparent); } 100% { background: transparent; } }
 
+  /* ---------- Pares: cartas que giran ---------- */
+  .pairs-board { display: grid; gap: 0.5rem; width: 100%; max-width: 30rem; margin-inline: auto; perspective: 900px; }
+  .pairs-card { aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--size-radius-cell); }
+  .pairs-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .pairs-card:disabled { cursor: default; }
+  .pairs-card-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.35s ease; }
+  .pairs-card[data-state="open"] .pairs-card-inner, .pairs-card[data-state="found"] .pairs-card-inner { transform: rotateY(180deg); }
+  .pairs-card-back, .pairs-card-front {
+    position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: var(--size-radius-cell);
+  }
+  .pairs-card-back {
+    background: radial-gradient(circle at 30% 25%, color-mix(in srgb, #ffffff 30%, transparent), transparent 55%), var(--highlight-gradient, var(--action));
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, #ffffff 25%, transparent);
+  }
+  .pairs-card:hover:not(:disabled) .pairs-card-back { box-shadow: inset 0 0 0 3px #ffffff; }
+  .pairs-card-front {
+    transform: rotateY(180deg); background: var(--surface-glass-strong); border: 2px solid var(--border-glass);
+    font-size: clamp(1.4rem, 7cqi, 2.4rem); line-height: 1;
+  }
+  .pairs-card[data-state="found"] .pairs-card-front { border-color: var(--success); background: color-mix(in srgb, var(--success) 22%, var(--surface-glass-strong)); }
+  .pairs-card[data-pop] { animation: pairs-pop 0.45s ease-out 0.3s; }
+  @keyframes pairs-pop { 50% { transform: scale(1.1); } }
+
+  /* ---------- Buscar el símbolo ---------- */
+  .search-header { display: flex; align-items: center; gap: 0.9rem; }
+  .search-target {
+    display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: var(--size-radius-cell);
+    background: var(--action); color: var(--text-on-action); font-size: 2rem; font-weight: 700; line-height: 1;
+    animation: search-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes search-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--action) 22%, transparent); } }
+  .search-grid { display: grid; gap: 0.35rem; width: 100%; max-width: 30rem; margin-inline: auto; }
+  .search-cell {
+    display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0;
+    border-radius: 10px; border: 1px solid var(--border-glass); background: var(--surface-glass);
+    color: var(--text-primary); font-size: clamp(1rem, 5cqi, 1.6rem); font-weight: 700; cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .search-grid[data-size="7"] .search-cell, .search-grid[data-size="8"] .search-cell { font-size: clamp(0.85rem, 4cqi, 1.3rem); border-radius: 8px; }
+  .search-cell:hover:not(:disabled) { border-color: var(--action-text); }
+  .search-cell:active:not(:disabled) { transform: scale(0.9); }
+  .search-cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .search-cell[data-mark="hit"] { background: var(--success); border-color: transparent; color: var(--palette-ink); animation: search-hit 0.3s ease-out; }
+  .search-cell[data-mark="miss"] { background: color-mix(in srgb, var(--danger) 22%, transparent); border-color: var(--danger); animation: search-shake 0.3s ease-out; }
+  @keyframes search-hit { 50% { transform: scale(1.15); } }
+  @keyframes search-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+  /* ---------- ¿Igual al anterior? ---------- */
+  .speed-progress { height: 6px; border-radius: var(--size-radius-pill); background: var(--surface-sunken); overflow: hidden; }
+  .speed-progress > span { display: block; height: 100%; background: var(--action); transition: width 0.2s ease; }
+  .speed-stage {
+    position: relative; display: grid; place-items: center; height: 10rem; overflow: hidden;
+    border-radius: var(--size-radius-card); background: var(--surface-sunken); border: 2px solid var(--border-glass);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .speed-stage[data-feedback="ok"] { border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--surface-sunken)); }
+  .speed-stage[data-feedback="bad"] { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--surface-sunken)); }
+  .speed-symbol { font-size: 5rem; line-height: 1; color: var(--progress); animation: speed-in 0.18s ease-out; }
+  @keyframes speed-in { from { opacity: 0; transform: translateY(14px) scale(0.8); } }
+  .speed-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; }
+  .speed-timer > span { display: block; height: 100%; background: var(--action); transition: width 0.1s linear; }
+  .speed-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .speed-answer { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 64px; font-size: 1.1rem; }
+  .speed-answer svg { width: 22px; height: 22px; }
+  .speed-answer[data-same] { background: var(--action); color: var(--text-on-action); border-color: transparent; }
+
   /* ---------- nota de ánimo y progreso de nivel ---------- */
   .encouragement {
     display: flex; gap: 0.6rem; align-items: flex-start; text-align: left;
@@ -171,7 +238,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nback-symbol, .phase-banner, .phase-stage { animation: none; }
+    .nback-symbol, .phase-banner, .phase-stage, .pairs-card[data-pop], .search-target, .search-cell, .speed-symbol { animation: none; }
+    .pairs-card-inner { transition: none; }
     .phase-bar > span, .level-progress > span { transition: none; }
     .game-tile, .game-tile[aria-pressed="true"] { transition: none; transform: none; }
   }

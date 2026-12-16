@@ -79,6 +79,30 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
         { title: "3. Aplicá la misma regla", caption: "Ahora dice AZUL y la tinta es roja. Elegí «rojo».", tiles: [{ text: "AZUL", color: "#e53935" }], action: "rojo ✓" },
       ],
     },
+    MEMORY_PAIRS: {
+      summary: "Las cartas están boca abajo. Dá vuelta dos por turno: si son iguales quedan a la vista, si no, se vuelven a tapar. Encontrá todos los pares en la menor cantidad de turnos.",
+      frames: [
+        { title: "1. Dá vuelta dos cartas", caption: "Salieron un perro y un gato: no son pares. Recordá dónde está cada uno.", tiles: tiles(["🐶", "?", "🐱", "?"], [0, 2]), grid: true },
+        { title: "2. Se vuelven a tapar", caption: "Probá con otras dos. Esta vez apareció otro perro.", tiles: tiles(["?", "🐶", "?", "?"], [1]), grid: true },
+        { title: "3. ¡Par!", caption: "Te acordabas del primer perro: tocalo y el par queda a la vista.", tiles: tiles(["🐶", "🐶", "?", "?"], [0, 1]), grid: true, action: "Par encontrado ✓" },
+      ],
+    },
+    SYMBOL_SEARCH: {
+      summary: "Arriba ves el símbolo que tenés que buscar. Tocá todas las veces que aparece en la grilla antes de que se termine el tiempo. Tocar uno que no es resta.",
+      frames: [
+        { title: "1. Mirá qué buscás", caption: "En este ejemplo buscás la E. Hay letras parecidas, como F y B.", tiles: tiles(["F", "E", "B", "E", "P", "F", "E", "B", "R"]), grid: true },
+        { title: "2. Tocá cada E", caption: "Son tres. Al tocar las tres termina sola la ronda.", tiles: tiles(["F", "E", "B", "E", "P", "F", "E", "B", "R"], [1, 3, 6]), grid: true, action: "3 de 3 ✓" },
+        { title: "3. Si no hay más, avisá", caption: "Si creés que ya no quedan, tocá «Listo, no hay más».", tiles: tiles(["F", "E", "B", "E", "P", "F", "E", "B", "R"], [1, 3, 6]), grid: true, action: "Listo, no hay más" },
+      ],
+    },
+    SPEED_MATCH: {
+      summary: "Aparecen símbolos de a uno. En cada uno decí si es igual al anterior o distinto, rápido: tenés un tiempo corto. Si no llegás, cuenta como «Distinto».",
+      frames: [
+        { title: "1. Memorizá el primero", caption: "El primero no se compara con nada: solo recordalo.", tiles: tiles(["●"]) },
+        { title: "2. ¿Igual al anterior?", caption: "Ahora aparece ●, igual al anterior. Tocá «Igual».", tiles: tiles(["●"]), action: "Igual ✓" },
+        { title: "3. Seguí comparando", caption: "Después viene ■: es distinto al anterior (●). Tocá «Distinto». En la compu también podés usar las flechas.", tiles: tiles(["■"]), action: "Distinto ✓" },
+      ],
+    },
   };
   return tutorials[type];
 }
@@ -137,6 +161,24 @@ export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params"
       "No leas la palabra: mirá de qué color están pintadas las letras.",
       "Tocá el botón con ese color. Por ejemplo, si dice ROJO pintado de azul, tocá «azul».",
       "Con cada toque pasás a la siguiente palabra. Si te equivocás, seguí con la próxima.",
+    ],
+    MEMORY_PAIRS: [
+      "Vas a ver cartas boca abajo. Cada dibujo está dos veces.",
+      "Tocá una carta para darla vuelta, y después otra.",
+      "Si las dos son iguales, quedan a la vista. Si no, se vuelven a tapar: tratá de recordar dónde estaban.",
+      "No hay apuro. El juego termina cuando encontrás todos los pares.",
+    ],
+    SYMBOL_SEARCH: [
+      "Arriba vas a ver un símbolo. Ese es el que tenés que buscar.",
+      "Abajo hay muchos símbolos. Tocá cada vez que aparezca el que buscás.",
+      "Si tocás uno que no es, resta un poco. No pasa nada, seguí buscando.",
+      "Si ya no encontrás más, tocá «Listo, no hay más». Hay un tiempo para buscar.",
+    ],
+    SPEED_MATCH: [
+      "Van a aparecer símbolos, de a uno por vez.",
+      "El primero solo miralo y recordalo.",
+      "Con cada símbolo nuevo, fijate si es igual al anterior. Tocá «Igual» o «Distinto».",
+      "Hay poco tiempo para cada uno. Si no llegás, sigue el próximo. Equivocarse es parte de practicar.",
     ],
   };
   return steps[type];
