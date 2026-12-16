@@ -9,6 +9,8 @@ export interface FakeUser {
   password: string; role: "USER" | "ADMIN" | "SUPERVISED"; profile: Record<string, unknown>; hasLevels: boolean;
   /** Perfil acompañante activado en la cuenta (E2-02). */
   supervisor?: boolean;
+  /** Preferencias de ranking (E2-10). */
+  rankings?: { global: boolean; leagues: boolean };
 }
 
 export function installFakeApi() {
@@ -188,6 +190,30 @@ export function installFakeApi() {
       return ok(null, 204);
     }
     if (method === "POST" && path === "/assessment/start") return ok(view(newSession(username, "INITIAL_ASSESSMENT")), 201);
+    if (path.startsWith("/rankings/") && user.role === "SUPERVISED") return problem(403, "FORBIDDEN", "No tenés acceso a este recurso.");
+    if (path === "/rankings/preferences") {
+      if (method === "PUT") user.rankings = { ...(body as { global: boolean; leagues: boolean }) };
+      return ok(user.rankings ?? { global: false, leagues: true });
+    }
+    if (path === "/rankings/league") {
+      const on = (user.rankings ?? { leagues: true }).leagues;
+      return ok(on ? {
+        weekStart: "2026-12-14", weekEnd: "2026-12-20", participating: true, league: { tier: 4, name: "Tortuga", visualKey: "tortuga" },
+        promoteCount: 1, demoteCount: 1, me: { position: 1, username, xp: 120, activeDays: 3, me: true, zone: "PROMOTE" },
+        entries: [
+          { position: 1, username, xp: 120, activeDays: 3, me: true, zone: "PROMOTE" },
+          { position: 2, username: "otra_persona", xp: 80, activeDays: 2, me: false, zone: "STAY" },
+          { position: 3, username: "tercera", xp: 10, activeDays: 1, me: false, zone: "DEMOTE" },
+        ],
+        lastWeek: { from: { tier: 3, name: "Caballito de mar", visualKey: "caballito" }, to: { tier: 4, name: "Tortuga", visualKey: "tortuga" }, change: "UP" },
+      } : { weekStart: "2026-12-14", weekEnd: "2026-12-20", participating: false, league: null, promoteCount: null, demoteCount: null, me: null, entries: [], lastWeek: null });
+    }
+    if (path === "/rankings/global") {
+      const on = (user.rankings ?? { global: false }).global;
+      return ok({ weekStart: "2026-12-14", weekEnd: "2026-12-20", participating: on,
+        me: on ? { position: 7, username, xp: 120, activeDays: 3, me: true } : null,
+        entries: on ? [{ position: 1, username: "la_primera", xp: 900, activeDays: 7, me: false }] : [] });
+    }
     if (path === "/unlocks") return ok({ categories: [
       { category: "ATENCION", level: 3, games: [
         { exerciseCode: "ODD_ONE_OUT", exerciseType: "ODD_ONE_OUT", name: "El distinto", description: "Encontrá el que no es como los demás.", unlocked: true, unlockLevel: null, source: "START", unlockedAt: null, trialAvailable: false },

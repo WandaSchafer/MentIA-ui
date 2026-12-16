@@ -16,6 +16,7 @@ const sections: Partial<Record<ScreenTab, string>> = {
   progreso: "Progreso",
   historial: "Progreso",
   logros: "Progreso",
+  ranking: "Progreso",
   perfil: "Perfil",
   resultado: "Resultado",
   configuracion: "Preferencias",

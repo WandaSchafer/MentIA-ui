@@ -9,6 +9,7 @@ export type ScreenTab =
   | "biblioteca"
   | "entrenar"
   | "progreso"
+  | "ranking"
   | "perfil"
   | "registro"
   | "ingreso"

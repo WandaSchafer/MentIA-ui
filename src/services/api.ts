@@ -253,6 +253,24 @@ export interface UnlockGame {
   /** Partidas terminadas de este juego. */
   plays?: number | null;
 }
+/** Ranking por XP de la semana (E2-10). Nunca usa nivel ni score. */
+export interface RankingEntry { position: number; username: string; xp: number; activeDays: number; me: boolean }
+export interface GlobalRanking { weekStart: string; weekEnd: string; participating: boolean; me: RankingEntry | null; entries: RankingEntry[] }
+export interface League { tier: number; name: string; visualKey: string }
+export type LeagueZone = "PROMOTE" | "STAY" | "DEMOTE";
+export interface LeagueEntry extends RankingEntry { zone: LeagueZone }
+export interface LeagueRanking {
+  weekStart: string;
+  weekEnd: string;
+  participating: boolean;
+  league: League | null;
+  promoteCount: number | null;
+  demoteCount: number | null;
+  me: LeagueEntry | null;
+  entries: LeagueEntry[];
+  lastWeek: { from: League; to: League; change: "UP" | "DOWN" | "SAME" } | null;
+}
+export interface RankingPreferences { global: boolean; leagues: boolean }
 export interface Unlocks { categories: { category: string; level: number; games: UnlockGame[] }[] }
 
 /** Vínculo de acompañamiento (E2-03): `username` es el alias de la otra persona. */
@@ -324,6 +342,11 @@ export const mentiaApi = {
     ),
   /** Juegos por área con su estado de desbloqueo. */
   unlocks: (token: string) => apiRequest<Unlocks>("/unlocks", {}, token),
+  leagueRanking: (token: string) => apiRequest<LeagueRanking>("/rankings/league", {}, token),
+  globalRanking: (token: string) => apiRequest<GlobalRanking>("/rankings/global", {}, token),
+  rankingPreferences: (token: string) => apiRequest<RankingPreferences>("/rankings/preferences", {}, token),
+  updateRankingPreferences: (token: string, body: RankingPreferences) =>
+    apiRequest<RankingPreferences>("/rankings/preferences", { method: "PUT", body: json(body) }, token),
   /** Probar una vez un juego bloqueado: sesión TRIAL que no mueve nivel, XP ni racha. */
   startTrial: (token: string, exerciseCode: string) =>
     apiRequest<Session>(`/unlocks/${encodeURIComponent(exerciseCode)}/trial`, { method: "POST" }, token),

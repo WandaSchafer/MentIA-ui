@@ -229,6 +229,42 @@ describe("Recorrido contra la API", () => {
     expect(screen.queryByRole("heading", { name: "Por área" })).toBeNull();
   });
 
+  it("en Ranking se ve la liga, se entra al mundial y se elige dónde aparecer", async () => {
+    api.users.set("rankea", {
+      password: PASSWORD, role: "USER", hasLevels: true,
+      profile: { ageRange: "25-30", sessionMinutes: 10, goals: ["ATENCION"], onboardingCompleted: true, assessmentCompleted: true },
+    });
+    await login("rankea");
+    await screen.findByText("Hola, rankea");
+    click("Progreso");
+    click("Ranking");
+    expect(await screen.findByRole("heading", { name: "Liga Tortuga" })).toBeInTheDocument();
+    expect(screen.getByText("¡Subiste a la liga Tortuga!")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Posiciones de tu liga" })).toHaveTextContent("otra_persona");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Mundial" }));
+    await screen.findByRole("checkbox", { name: /Ligas/ });
+    await clickWhenReady("Aparecer en el ranking mundial");
+    expect(await screen.findByRole("list", { name: "Posiciones del ranking mundial" })).toHaveTextContent("la_primera");
+    expect(screen.getByRole("list", { name: "Tu posición" })).toHaveTextContent("7");
+    expect(api.calls.find((c) => c.method === "PUT" && c.path === "/rankings/preferences")?.body).toEqual({ global: true, leagues: true });
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Ligas/ }));
+    fireEvent.click(screen.getByRole("tab", { name: "Mi liga" }));
+    expect(await screen.findByRole("button", { name: "Entrar a las ligas" })).toBeInTheDocument();
+  });
+
+  it("el supervisado no ve el ranking", async () => {
+    api.users.set("sin_ranking", {
+      password: PASSWORD, role: "SUPERVISED", hasLevels: true,
+      profile: { ageRange: "60+", sessionMinutes: 10, goals: ["ATENCION"], onboardingCompleted: true, assessmentCompleted: true },
+    });
+    await login("sin_ranking");
+    await clickWhenReady("Progreso");
+    expect(await screen.findByRole("navigation", { name: "Secciones de progreso" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ranking" })).toBeNull();
+  });
+
   it("abandonar una sesión la deja en el historial sin resultado", async () => {
     api.users.set("entrena", {
       password: PASSWORD, role: "USER", hasLevels: true,

@@ -12,6 +12,7 @@ export const routes: Record<ScreenTab, string> = {
   progreso: "/progreso",
   historial: "/progreso/historial",
   logros: "/progreso/logros",
+  ranking: "/progreso/ranking",
   perfil: "/perfil",
   registro: "/registro",
   ingreso: "/ingreso",
