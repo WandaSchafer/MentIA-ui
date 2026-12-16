@@ -155,6 +155,17 @@ export interface CategoryResult {
   /** Desafío de etapa del área en esta sesión (E2-11), o null si no lo había. */
   stageChallenge?: { stage: number; passed: boolean } | null;
 }
+export interface GameResult {
+  exerciseCode: string;
+  category: string;
+  itemsCompleted: number;
+  accuracy: number;
+  difficultyLevelBefore: number;
+  difficultyLevelAfter: number;
+  levelProgressBefore?: number | null;
+  levelProgressAfter?: number | null;
+  stageChallenge?: { stage: number; passed: boolean } | null;
+}
 export interface SessionResult {
   sessionId: string;
   type: SessionType;
@@ -167,6 +178,8 @@ export interface SessionResult {
   totalTimeMs: number;
   categories: CategoryResult[];
   adaptations: { category: string; from: number; to: number; direction: "UP" | "KEEP" | "DOWN" }[];
+  /** Nivel de cada juego antes y después (E2-22). No viene en resultados anteriores. */
+  games?: GameResult[] | null;
   comparison?: { previousAccuracy: number; accuracyDelta: number } | null;
   gamification?: {
     xpEarned: number;

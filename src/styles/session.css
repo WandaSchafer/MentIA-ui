@@ -224,8 +224,9 @@
   .result-areas { display: flex; flex-direction: column; gap: 0.5rem; }
   .result-area { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border-glass); }
   .result-area:last-child { border-bottom: 0; }
-  .result-area-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.95rem; }
-  .result-area-row span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .result-area-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; font-size: 0.95rem; }
+  .result-game-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; min-width: 0; }
+  .result-area-row > span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .result-area p { font-size: 0.85rem; color: var(--text-secondary); }
   .result-achievements { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
