@@ -254,6 +254,39 @@ describe("Recorrido contra la API", () => {
     expect(await screen.findByRole("button", { name: "Entrar a las ligas" })).toBeInTheDocument();
   });
 
+  it("en Grupos se crea un grupo con meta, se invita con un código nuevo y se sale", async () => {
+    api.users.set("arma_grupo", {
+      password: PASSWORD, role: "USER", hasLevels: true,
+      profile: { ageRange: "25-30", sessionMinutes: 10, goals: ["ATENCION"], onboardingCompleted: true, assessmentCompleted: true },
+    });
+    await login("arma_grupo");
+    await screen.findByText("Hola, arma_grupo");
+    click("Progreso");
+    click("Ranking");
+    fireEvent.click(await screen.findByRole("tab", { name: "Grupos" }));
+    expect(await screen.findByRole("heading", { name: /Todavía no estás en un grupo/ })).toBeInTheDocument();
+    fill("Código del grupo", "NO-EXISTE");
+    click("Entrar al grupo");
+    expect(await screen.findByText("Ese código no existe o ya se cambió.")).toBeInTheDocument();
+
+    fill("Nombre del grupo", "Los de la facu");
+    fill("Meta de sesiones por semana, entre todos", "12");
+    click("Crear grupo");
+    expect(await screen.findByRole("heading", { name: "Los de la facu" })).toBeInTheDocument();
+    expect(api.calls.find((c) => c.method === "POST" && c.path === "/groups")?.body).toEqual({ name: "Los de la facu", weeklyGoal: 12 });
+    expect(await screen.findByText(/^CODIGO\d+$/)).toBeInTheDocument();
+    expect(screen.getAllByText("3 de 12 sesiones entre todos").length).toBeGreaterThan(0);
+    expect(screen.getByRole("list", { name: "Ranking de Los de la facu" })).toHaveTextContent("3 sesiones");
+
+    click("Ya lo pasé");
+    click("Invitar con un código nuevo");
+    expect(await screen.findByText(/^NUEVO\d+$/)).toBeInTheDocument();
+    click("Ya lo pasé");
+    click("Salir del grupo");
+    click("Sí, salir de Los de la facu");
+    expect(await screen.findByRole("heading", { name: /Todavía no estás en un grupo/ })).toBeInTheDocument();
+  });
+
   it("el supervisado no ve el ranking", async () => {
     api.users.set("sin_ranking", {
       password: PASSWORD, role: "SUPERVISED", hasLevels: true,

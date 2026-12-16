@@ -1,31 +1,26 @@
 import React, { useState } from "react";
-import { ArrowDown, ArrowUp, Fish, Globe2, Shell, Snail, Star, Trophy, Turtle } from "lucide-react";
+import { Fish, Globe2, Shell, Snail, Star, Trophy, Turtle } from "lucide-react";
 import { useJourney } from "../context/JourneyContext";
 import { useApiData } from "../hooks/useApiData";
-import { ApiError, mentiaApi, type League, type LeagueRanking, type LeagueZone, type RankingEntry, type RankingPreferences } from "../services/api";
+import { ApiError, mentiaApi, type League, type LeagueRanking, type LeagueZone, type RankingPreferences } from "../services/api";
 import { Button, CheckTile, Panel as UiPanel, Tabs } from "../ui";
 import { Panel } from "./FlowScreens";
+import { RankingList, weekLabel } from "../components/RankingList";
+import { GroupsView } from "./GroupsView";
 
-type View = "liga" | "mundial";
+export { weekLabel };
+
+type View = "liga" | "mundial" | "grupos";
 const views = [
   { value: "liga" as const, label: "Mi liga" },
   { value: "mundial" as const, label: "Mundial" },
+  { value: "grupos" as const, label: "Grupos" },
 ];
 
 /** Ícono de cada liga, por su clave visual (las ligas van del caracol a la ballena). */
 const leagueIcons: Record<string, React.ComponentType<{ "aria-hidden"?: boolean | "true" }>> = {
   caracol: Snail, estrella: Star, caballito: Shell, tortuga: Turtle, delfin: Fish, ballena: Trophy,
 };
-
-const dayMonth = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", timeZone: "UTC" });
-
-/** "Semana del 14 al 20 de diciembre" a partir de fechas ISO (yyyy-mm-dd). */
-export function weekLabel(start: string, end: string): string {
-  const a = new Date(`${start}T00:00:00Z`);
-  const b = new Date(`${end}T00:00:00Z`);
-  const from = a.getUTCMonth() === b.getUTCMonth() ? String(a.getUTCDate()) : dayMonth.format(a);
-  return `Semana del ${from} al ${dayMonth.format(b)}`;
-}
 
 /** Texto del resultado de la semana pasada en la liga. */
 export function lastWeekText(lastWeek: LeagueRanking["lastWeek"]): string | null {
@@ -42,7 +37,8 @@ const zoneText: Record<LeagueZone, string> = {
 };
 
 /**
- * Ranking (E2-10): ligas y ranking mundial por XP de la semana. Los dos son opcionales y se pueden esconder.
+ * Ranking (E2-10, E2-18): ligas, ranking mundial y grupos, por XP de la semana. Ligas y mundial son opcionales y se
+ * pueden esconder; el ranking de cada grupo siempre se ve entre sus miembros.
  * Nunca muestra nivel ni score, solo XP de la semana y días con actividad.
  */
 export function RankingScreen() {
@@ -71,10 +67,10 @@ export function RankingScreen() {
     <Panel title="Ranking" subtitle="Se ordena por la XP que sumás en la semana, de lunes a domingo. Nunca se muestra tu nivel.">
       <Tabs label="Ranking" options={views} value={view} onChange={setView} className="self-start" />
       {error && <p role="alert" className="supervisor-error">{error}</p>}
-      {view === "liga"
-        ? <LeagueView key={`liga-${version}`} join={join} busy={busy} />
-        : <GlobalView key={`mundial-${version}`} join={join} busy={busy} />}
-      {prefs.data && <PreferencesCard value={prefs.data} busy={busy} onChange={save} />}
+      {view === "liga" && <LeagueView key={`liga-${version}`} join={join} busy={busy} />}
+      {view === "mundial" && <GlobalView key={`mundial-${version}`} join={join} busy={busy} />}
+      {view === "grupos" && <GroupsView />}
+      {view !== "grupos" && prefs.data && <PreferencesCard value={prefs.data} busy={busy} onChange={save} />}
     </Panel>
   );
 }
@@ -144,29 +140,6 @@ function GlobalView({ join, busy }: { join: Join; busy: boolean }) {
       )}
       {!r.me && <p className="screen-note">Sumá XP esta semana para aparecer.</p>}
     </UiPanel>
-  );
-}
-
-/** Tabla de posiciones: puesto, persona, días con actividad y XP. Marca a quien mira y, en ligas, la zona. */
-export function RankingList({ entries, label, extra }: {
-  entries: (RankingEntry & { zone?: LeagueZone })[]; label: string; extra?: (e: RankingEntry & { sessions?: number }) => React.ReactNode;
-}) {
-  return (
-    <ol className="ranking-list" aria-label={label}>
-      {entries.map((e) => (
-        <li key={`${e.position}-${e.username}`} className="ranking-row" data-me={e.me || undefined} data-zone={e.zone}
-          aria-current={e.me ? "true" : undefined}>
-          <span className="ranking-position">{e.position}</span>
-          <span className="ranking-name">
-            {e.username}{e.me && <span className="ranking-me"> (vos)</span>}
-            {e.zone === "PROMOTE" && <ArrowUp className="ranking-zone-icon" aria-label="sube" />}
-            {e.zone === "DEMOTE" && <ArrowDown className="ranking-zone-icon" aria-label="baja" />}
-          </span>
-          <span className="ranking-days">{extra ? extra(e) : `${e.activeDays} ${e.activeDays === 1 ? "día" : "días"}`}</span>
-          <span className="ranking-xp">{e.xp} XP</span>
-        </li>
-      ))}
-    </ol>
   );
 }
 

@@ -13,3 +13,11 @@ describe("ranking", () => {
     expect(lastWeekText(null)).toBeNull();
   });
 });
+
+describe("meta del grupo", () => {
+  it("dice cuánto lleva el grupo y festeja cuando se cumple", async () => {
+    const { goalText } = await import("../src/screens/GroupsView");
+    expect(goalText({ target: 10, progress: 7, met: false })).toBe("7 de 10 sesiones entre todos");
+    expect(goalText({ target: 1, progress: 1, met: true })).toBe("1 de 1 sesión entre todos. ¡Meta cumplida!");
+  });
+});

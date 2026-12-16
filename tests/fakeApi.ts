@@ -13,7 +13,17 @@ export interface FakeUser {
   rankings?: { global: boolean; leagues: boolean };
 }
 
+interface FakeGroup { id: string; name: string; target: number; members: string[]; code: string }
+function groupDetail(g: FakeGroup, username: string) {
+  return {
+    id: g.id, name: g.name, owner: g.members[0] === username, weekStart: "2026-12-14", weekEnd: "2026-12-20",
+    weeklyGoal: { target: g.target, progress: 3, met: g.target <= 3 },
+    ranking: g.members.map((m, i) => ({ position: i + 1, username: m, xp: 100 - i * 10, sessions: 3 - Math.min(i, 2), me: m === username })),
+  };
+}
+
 export function installFakeApi() {
+  const groups: FakeGroup[] = [];
   const users = new Map<string, FakeUser>();
   const tokens = new Map<string, string>();
   /** Perfil activo de cada token; sin entrada, el tipo de cuenta. */
@@ -190,6 +200,27 @@ export function installFakeApi() {
       return ok(null, 204);
     }
     if (method === "POST" && path === "/assessment/start") return ok(view(newSession(username, "INITIAL_ASSESSMENT")), 201);
+    if (path === "/groups" && method === "GET") return ok(groups.filter((g) => g.members.includes(username)).map((g) => ({
+      id: g.id, name: g.name, members: g.members.length, owner: g.members[0] === username, weeklyGoal: { target: g.target, progress: 3, met: g.target <= 3 } })));
+    if (path === "/groups" && method === "POST") {
+      const g = { id: `group-${++counter}`, name: body.name, target: body.weeklyGoal, members: [username], code: `CODIGO${counter}` };
+      groups.push(g);
+      return ok({ groupId: g.id, code: g.code }, 201);
+    }
+    if (path === "/groups/join") {
+      const g = groups.find((x) => x.code === body.code);
+      if (!g) return problem(400, "INVALID_INVITE", "Ese código no existe o ya se cambió.");
+      g.members.push(username);
+      return ok(groupDetail(g, username));
+    }
+    const groupMatch = path.match(/^\/groups\/([^/]+)(\/invite-code|\/members\/me)?$/);
+    if (groupMatch) {
+      const g = groups.find((x) => x.id === groupMatch[1] && x.members.includes(username));
+      if (!g) return problem(404, "GROUP_NOT_FOUND", "No encontramos ese grupo.");
+      if (groupMatch[2] === "/invite-code") { g.code = `NUEVO${++counter}`; return ok({ groupId: g.id, code: g.code }); }
+      if (groupMatch[2] === "/members/me") { g.members = g.members.filter((m) => m !== username); return ok(null, 204); }
+      return ok(groupDetail(g, username));
+    }
     if (path.startsWith("/rankings/") && user.role === "SUPERVISED") return problem(403, "FORBIDDEN", "No tenés acceso a este recurso.");
     if (path === "/rankings/preferences") {
       if (method === "PUT") user.rankings = { ...(body as { global: boolean; leagues: boolean }) };
