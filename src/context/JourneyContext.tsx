@@ -60,8 +60,11 @@ interface Journey {
   session: Session | null;
   assessment: boolean;
   doneItems: string[];
-  /** `restart` repite la evaluación; `category` arma un entrenamiento de una sola área. */
-  begin: (kind: "assessment" | "training", options?: { restart?: boolean; category?: string }) => Promise<void>;
+  /**
+   * `restart` repite la evaluación; `category` arma un entrenamiento de una sola área; `exerciseCode`, uno de un
+   * solo juego. `trial` prueba una vez un juego bloqueado (pide `exerciseCode`).
+   */
+  begin: (kind: "assessment" | "training" | "trial", options?: { restart?: boolean; category?: string; exerciseCode?: string }) => Promise<void>;
   recordAttempt: (item: SessionItem, outcome: GameOutcome) => Promise<void>;
   finish: () => Promise<void>;
   abandon: () => Promise<void>;
@@ -391,12 +394,15 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function begin(kind: "assessment" | "training", { restart = false, category }: { restart?: boolean; category?: string } = {}) {
+  async function begin(kind: "assessment" | "training" | "trial",
+    { restart = false, category, exerciseCode }: { restart?: boolean; category?: string; exerciseCode?: string } = {}) {
     const t = tokenRef.current;
     if (!t) return;
     try {
       const created = await run(() =>
-        kind === "assessment" ? mentiaApi.startAssessment(t, restart) : mentiaApi.createSession(t, { category }),
+        kind === "assessment" ? mentiaApi.startAssessment(t, restart)
+          : kind === "trial" && exerciseCode ? mentiaApi.startTrial(t, exerciseCode)
+            : mentiaApi.createSession(t, exerciseCode ? { exerciseCode } : { category }),
       );
       const started = created.status === "GENERATED" ? await mentiaApi.startSession(t, created.id) : created;
       setSession(started);
@@ -407,6 +413,14 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       if (error instanceof ApiError && error.code === "ASSESSMENT_REQUIRED") {
         setNotice("Antes de entrenar necesitás completar la evaluación inicial.");
         setCurrentTab("evaluacion");
+        return;
+      }
+      if (error instanceof ApiError && error.code === "GAME_LOCKED") {
+        setNotice("Ese juego todavía está bloqueado o lo escondiste en Colores de los juegos.");
+        return;
+      }
+      if (error instanceof ApiError && error.code === "TRIAL_USED") {
+        setNotice("Ya probaste ese juego. Se desbloquea cuando llegues al nivel de su área.");
         return;
       }
       fail(error);

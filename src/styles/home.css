@@ -62,14 +62,6 @@
   .home-week-bar > span { transition: none; }
 }
 
-/* Botón sobre la tarjeta cobalto: vidrio blanco translúcido y flecha en círculo blanco. */
-.home-goal .ui-button[data-variant="secondary"] {
-  background: color-mix(in srgb, #ffffff 18%, transparent);
-  border-color: color-mix(in srgb, #ffffff 32%, transparent);
-  color: #ffffff;
-}
-.home-goal .ui-button[data-variant="secondary"]:hover:not(:disabled) { background: color-mix(in srgb, #ffffff 26%, transparent); border-color: #ffffff; }
-.home-goal .ui-button[data-variant="secondary"] .ui-button-trailing { background: #ffffff; color: var(--palette-cobalt); }
 
 /* Inicio simplificado (perfil supervisado): pocas cosas, grandes y con palabras. */
 .simple-home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
