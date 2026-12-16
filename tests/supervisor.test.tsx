@@ -94,3 +94,48 @@ describe("daysAgo", () => {
     expect(daysAgo(new Date(2026, 11, 10, 12).toISOString(), now)).toBe("hace 5 días");
   });
 });
+
+describe("Perfil supervisado", () => {
+  beforeEach(() => {
+    api.users.set("rosa", {
+      password: PASSWORD, role: "SUPERVISED", hasLevels: true,
+      profile: { ageRange: "41+", sessionMinutes: 10, goals: [], onboardingCompleted: true, assessmentCompleted: true },
+    });
+    api.supervised.set("nieta", [{ linkId: "link-a", username: "rosa", since: "2026-12-01T12:00:00Z" }]);
+  });
+
+  async function loginRosa() {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Ya tengo una cuenta" }));
+    fireEvent.change(screen.getByLabelText("Alias"), { target: { value: "rosa" } });
+    fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: PASSWORD } });
+    fireEvent.click(screen.getByRole("button", { name: "Ingresar" }));
+    await screen.findByText("Hola, rosa");
+  }
+
+  it("ve el inicio simplificado, sin biblioteca ni nivel, y todo más grande", async () => {
+    await loginRosa();
+    expect(screen.getByRole("heading", { name: "Tu meta de hoy" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Empezar mi sesión" })).toBeInTheDocument();
+    expect(screen.queryByText("Tus áreas")).toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Navegación principal" });
+    expect(within(nav).queryByRole("button", { name: /Juegos/ })).toBeNull();
+    expect(screen.queryByLabelText(/^Nivel /)).toBeNull();
+    expect(document.documentElement.hasAttribute("data-simple")).toBe(true);
+  });
+
+  it("invita con un código, ve quién la acompaña y puede quitarlo", async () => {
+    await loginRosa();
+    fireEvent.click(screen.getByRole("button", { name: "Ir a mi perfil" }));
+    expect(await screen.findByText("nieta")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /acompañante/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sumar a otra persona" }));
+    expect(await screen.findByText(/^INV\d+-ABCDE$/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Quitar a nieta" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí, quitar a nieta" }));
+    expect(await screen.findByText("Todavía no te acompaña nadie.")).toBeInTheDocument();
+    expect(api.supervised.get("nieta")).toHaveLength(0);
+  });
+});

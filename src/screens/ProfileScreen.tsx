@@ -9,6 +9,7 @@ import { ApiError } from "../services/api";
 import { APP_NAME } from "../brand";
 import { ColorSettings } from "../components/ColorSettings";
 import { ProfileSwitch } from "../components/ProfileSwitch";
+import { SupervisorsCard } from "../components/SupervisorsCard";
 import { useGuidedExplanations, type ExplanationStyle } from "../hooks/useGuidedExplanations";
 import { Button, Chip, Panel as UiPanel, Segmented, TextField } from "../ui";
 
@@ -24,7 +25,7 @@ const explanationStyles: { value: ExplanationStyle; label: string }[] = [
 ];
 
 export const ProfileScreen: React.FC = () => {
-  const { logout, minutes, assessed, goals, categories, regenerateRecoveryCode, busy, isAdmin, isSupervisor } = useJourney();
+  const { logout, minutes, assessed, goals, categories, regenerateRecoveryCode, busy, isAdmin, isSupervisor, isSupervised } = useJourney();
   const { userStats, setCurrentTab } = useApp();
   const { theme, setTheme } = useTheme();
   const { style: explanations, setStyle: setExplanations } = useGuidedExplanations();
@@ -66,6 +67,7 @@ export const ProfileScreen: React.FC = () => {
         </UiPanel>
 
         <ProfileSwitch />
+        {isSupervised && <SupervisorsCard />}
 
         {!isSupervisor && <UiPanel as="section" className="screen-section" aria-labelledby="preferencias-titulo">
           <div className="account-head">

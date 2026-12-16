@@ -33,7 +33,7 @@ const ThemeIcon = { light: Sun, dark: Moon, system: SunMoon } as const;
  */
 export const Header: React.FC = () => {
   const { currentTab, setCurrentTab, userStats } = useApp();
-  const { isAdmin, isSupervisor } = useJourney();
+  const { isAdmin, isSupervisor, isSupervised } = useJourney();
   const { theme, toggleTheme } = useTheme();
   const section = sections[currentTab];
   const Icon = ThemeIcon[theme];
@@ -52,7 +52,7 @@ export const Header: React.FC = () => {
         <div className="flex items-center gap-2">
           {!isSupervisor && <div className="app-header-chips">
             <Chip icon={<Flame />} tone="success" label={`Racha de ${userStats.streakDays} ${userStats.streakDays === 1 ? "día" : "días"}`}>{userStats.streakDays}</Chip>
-            <Chip icon={<Zap />} label={`Nivel ${userStats.level}`}>{userStats.level}</Chip>
+            {!isSupervised && <Chip icon={<Zap />} label={`Nivel ${userStats.level}`}>{userStats.level}</Chip>}
           </div>}
           <IconButton onClick={toggleTheme} label={`Cambiar tema (ahora: ${themeLabels[theme]})`} title="Cambiar tema" icon={<Icon />} />
           {isAdmin && (

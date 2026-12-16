@@ -3,6 +3,7 @@ import { InstallAppProvider } from "./components/InstallApp";
 import { AdminMetricsScreen } from "./screens/AdminMetricsScreen";
 import { LibraryScreen } from "./screens/LibraryScreen";
 import { SupervisorScreen } from "./screens/SupervisorScreen";
+import { SimpleHomeScreen } from "./screens/SimpleHomeScreen";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -52,13 +53,20 @@ const MainLayout: React.FC = () => {
       setCurrentTab("entrenar");
   }, [currentTab, journey.ready, journey.username, journey.profile, journey.configured, journey.session, journey.isSupervisor]);
   const { isDark } = useTheme();
+  // La versión simplificada del supervisado agranda todo un poco, también lo que se abre por encima de la app.
+  React.useEffect(() => {
+    const root = document.documentElement;
+    if (journey.isSupervised) root.dataset.simple = "";
+    else delete root.dataset.simple;
+    return () => { delete root.dataset.simple; };
+  }, [journey.isSupervised]);
 
   const renderActiveScreen = () => {
     switch (currentTab) {
       case "landing":
         return <WelcomeScreen />;
       case "inicio":
-        return <HomeScreen />;
+        return journey.isSupervised ? <SimpleHomeScreen /> : <HomeScreen />;
       case "biblioteca":
         return <LibraryScreen />;
       case "entrenar":
