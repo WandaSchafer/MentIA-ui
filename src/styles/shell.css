@@ -142,9 +142,12 @@
   .app-header-chips { display: none; }
 }
 
-/* Pantallas anchas: el menú pasa a una columna lateral de vidrio de alto completo, con la marca arriba. */
+/*
+ * Pantallas anchas: el menú pasa a una columna lateral angosta de vidrio, del alto de su contenido, con la marca
+ * arriba. Entrenar va primero con su ícono en un círculo cobalto, pero se marca como elegido igual que el resto.
+ */
 @media (min-width: 1100px) {
-  .app-frame[data-navigation="true"] { --sidebar: 264px; }
+  .app-frame[data-navigation="true"] { --sidebar: 236px; }
   .app-header { padding: 1.25rem 2rem 0; }
   .app-frame[data-navigation="true"] .app-header,
   .app-frame[data-navigation="true"] .app-content,
@@ -152,24 +155,34 @@
   .app-frame[data-navigation="true"] .progress-navigation-frame { margin-left: var(--sidebar); }
   .app-frame[data-navigation="true"] .app-header-brand { visibility: hidden; }
   .app-frame .app-navigation {
-    position: absolute; left: 0; top: 0; bottom: 0; width: var(--sidebar, 264px);
-    padding: max(1rem, env(safe-area-inset-top, 0px)) 0 1rem max(1rem, env(safe-area-inset-left, 0px));
+    position: absolute; left: 0; top: 0; width: var(--sidebar, 236px);
+    padding: max(1.25rem, env(safe-area-inset-top, 0px)) 0 1rem max(1.25rem, env(safe-area-inset-left, 0px));
   }
   .app-frame .navigation-dock {
-    flex-direction: column; align-items: stretch; height: 100%; max-width: none;
-    padding: 1.1rem 0.75rem; border-radius: var(--size-radius-panel); gap: 0.35rem;
+    flex-direction: column; align-items: stretch; height: auto; max-width: none;
+    padding: 1rem 0.6rem; border-radius: var(--size-radius-card); gap: 0.25rem;
   }
   .navigation-brand {
-    display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0.5rem 1.25rem;
-    font-weight: 700; font-size: 1.15rem; color: var(--text-primary); cursor: pointer; border-radius: var(--size-radius-pill);
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0.55rem 0.9rem; margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-glass);
+    font-weight: 700; font-size: 1.1rem; color: var(--text-primary); cursor: pointer;
   }
   .navigation-brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  .app-frame .navigation-item { flex: none; flex-direction: row; justify-content: flex-start; gap: 0.75rem; height: 52px; padding: 0 0.6rem; font-size: 0.98rem; border-radius: var(--size-radius-pill); }
+  .app-frame .navigation-item {
+    flex: none; flex-direction: row; justify-content: flex-start; gap: 0.7rem; height: 46px; padding: 0 0.55rem;
+    font-size: 0.95rem; border-radius: var(--size-radius-pill); transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .app-frame .navigation-item:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--action) 8%, transparent); }
   .app-frame .navigation-item[aria-current="page"] { background: color-mix(in srgb, var(--action) 16%, transparent); }
   .app-frame .navigation-item[aria-current="page"] .navigation-icon { background: none; }
-  /* En la columna, Entrenar va primero como botón cobalto ancho. */
-  .app-frame .navigation-item[data-main] { order: -1; background: var(--action); color: var(--text-on-action); margin-bottom: 0.75rem; }
+  .app-frame .navigation-icon { width: 34px; height: 34px; flex: none; }
+  .app-frame .navigation-item[data-main] { order: -1; color: var(--text-primary); }
+  .app-frame .navigation-item[data-main][aria-current="page"] { color: var(--action-text); }
   .app-frame .navigation-brand { order: -2; }
-  .app-frame .navigation-item[data-main] .navigation-icon { width: 40px; height: 32px; margin: 0; border: 0; box-shadow: none; background: none; }
-  .app-frame .navigation-item[data-main]:hover { background: var(--action-hover); color: var(--text-on-action); }
+  .app-frame .navigation-item[data-main] .navigation-icon,
+  .app-frame .navigation-item[data-main][aria-current="page"] .navigation-icon {
+    width: 34px; height: 34px; margin: 0; border: 0; border-radius: 50%;
+    background: var(--action); color: var(--text-on-action); box-shadow: 0 4px 12px color-mix(in srgb, var(--action) 40%, transparent);
+  }
+  .app-frame .navigation-item[data-main] .navigation-icon svg { width: 18px; height: 18px; }
 }

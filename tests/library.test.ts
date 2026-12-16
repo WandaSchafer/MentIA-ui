@@ -15,3 +15,12 @@ describe("libraryGames", () => {
     expect(list[1]).toMatchObject({ category: "MEMORIA_TRABAJO", areaLevel: 7 });
   });
 });
+
+describe("nivel por juego", () => {
+  it("usa el nivel propio del juego cuando el back lo manda y, si no, el del área", () => {
+    const list = libraryGames([
+      { category: "ATENCION", level: 3, games: [{ ...game("A1", true), level: 5, plays: 4 }, game("A2", true)] },
+    ]);
+    expect(list.map((g) => g.gameLevel)).toEqual([5, 3]);
+  });
+});

@@ -231,6 +231,10 @@ export interface UnlockGame {
   source?: "START" | "LEVEL" | "CHOICE" | "MANUAL" | "HISTORY" | null;
   unlockedAt?: string | null;
   trialAvailable: boolean;
+  /** Nivel propio del juego. Mientras el back no lo mande, se usa el del área. */
+  level?: number | null;
+  /** Partidas terminadas de este juego. */
+  plays?: number | null;
 }
 export interface Unlocks { categories: { category: string; level: number; games: UnlockGame[] }[] }
 

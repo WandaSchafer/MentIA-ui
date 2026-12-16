@@ -26,18 +26,18 @@ const gameIcons: Record<string, typeof Brain> = {
 /** Juegos en los que hay que distinguir colores: se esconden si la persona lo pidió en su perfil. */
 const colorGames = new Set(["STROOP"]);
 
-export interface LibraryGame extends UnlockGame { category: string; areaLevel: number }
+export interface LibraryGame extends UnlockGame { category: string; areaLevel: number; gameLevel: number }
 
 /** Juegos de todas las áreas en una sola lista: primero los desbloqueados y, dentro de cada grupo, por área. */
 export function libraryGames(categories: { category: string; level: number; games: UnlockGame[] }[]): LibraryGame[] {
   return categories
-    .flatMap((c) => c.games.map((g) => ({ ...g, category: c.category, areaLevel: c.level })))
+    .flatMap((c) => c.games.map((g) => ({ ...g, category: c.category, areaLevel: c.level, gameLevel: g.level ?? c.level })))
     .map((g, index) => ({ g, index }))
     .sort((a, b) => Number(b.g.unlocked) - Number(a.g.unlocked) || a.index - b.index)
     .map(({ g }) => g);
 }
 
-/** Biblioteca por juego (E2-21): cada juego dice qué área trabaja y en qué nivel estás en esa área. */
+/** Biblioteca por juego (E2-21): cada juego dice qué área trabaja y su nivel (el del juego si el back lo manda, si no el del área). */
 export function LibraryScreen() {
   const { categories, canTrain, begin, busy, profile } = useJourney();
   const { setCurrentTab } = useApp();
@@ -49,7 +49,7 @@ export function LibraryScreen() {
   const open = games.filter((g) => g.unlocked).length;
 
   return (
-    <Panel title="Juegos" subtitle="Elegí un juego para jugar solo ese, o mezclá todos en una sesión. Cada juego dice qué área trabaja y tu nivel en esa área.">
+    <Panel title="Juegos" subtitle="Elegí un juego para jugar solo ese, o mezclá todos en una sesión. Cada juego dice qué área trabaja y en qué nivel vas.">
       {!canTrain && (
         <UiPanel as="section" tone="highlight" className="screen-section" aria-labelledby="punto-partida">
           <h2 id="punto-partida">Primero, tu punto de partida</h2>
@@ -57,12 +57,12 @@ export function LibraryScreen() {
           <Button variant="secondary" trailing={<ArrowRight />} onClick={() => setCurrentTab("evaluacion")}>Ir a evaluación inicial</Button>
         </UiPanel>
       )}
-      <UiPanel as="section" tone="highlight" className="screen-section library-mix" aria-labelledby="combinada">
+      <UiPanel as="section" className="screen-section library-mix" aria-labelledby="combinada">
         <div>
           <h2 id="combinada" className="flex items-center gap-2"><Shuffle size={20} aria-hidden="true" />Sesión combinada</h2>
           <p className="text-secondary">Juegos de todas las áreas, con más peso en lo que tenés más para practicar.</p>
         </div>
-        <Button variant="secondary" icon={<Play size={18} aria-hidden="true" />} disabled={!canTrain || busy} onClick={() => begin("training")}>
+        <Button icon={<Play size={18} aria-hidden="true" />} disabled={!canTrain || busy} onClick={() => begin("training")}>
           Jugar en mi nivel
         </Button>
       </UiPanel>
@@ -116,7 +116,8 @@ function GameCard({ game, areaName, canTrain, busy, hidden, onPlay, onTrial }: {
       <p>{game.description}</p>
       <ul className="library-tags" aria-label="Etiquetas">
         <li className="library-tag"><AreaIcon aria-hidden="true" />{areaName}</li>
-        <li className="library-tag" data-tone="level">Tu nivel: {game.areaLevel}</li>
+        {game.unlocked && <li className="library-tag" data-tone="level">Nivel {game.gameLevel}</li>}
+        {game.unlocked && game.plays != null && <li className="library-tag">{game.plays === 1 ? "1 partida" : `${game.plays} partidas`}</li>}
       </ul>
       {hidden ? (
         <p className="library-note">Lo escondiste en Perfil, en Colores de los juegos.</p>
