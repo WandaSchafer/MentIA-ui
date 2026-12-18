@@ -271,6 +271,19 @@ export interface LeagueRanking {
   lastWeek: { from: League; to: League; change: "UP" | "DOWN" | "SAME" } | null;
 }
 export interface RankingPreferences { global: boolean; leagues: boolean }
+/** Grupos con meta común (E2-18): la meta es de sesiones completadas entre todos en la semana. */
+export interface GroupWeeklyGoal { target: number; progress: number; met: boolean }
+export interface GroupSummary { id: string; name: string; members: number; owner: boolean; weeklyGoal: GroupWeeklyGoal }
+export interface GroupDetail {
+  id: string;
+  name: string;
+  owner: boolean;
+  weekStart: string;
+  weekEnd: string;
+  weeklyGoal: GroupWeeklyGoal;
+  ranking: { position: number; username: string; xp: number; sessions: number; me: boolean }[];
+}
+export interface GroupInvite { groupId: string; code: string }
 export interface Unlocks { categories: { category: string; level: number; games: UnlockGame[] }[] }
 
 /** Vínculo de acompañamiento (E2-03): `username` es el alias de la otra persona. */
@@ -344,6 +357,15 @@ export const mentiaApi = {
   unlocks: (token: string) => apiRequest<Unlocks>("/unlocks", {}, token),
   leagueRanking: (token: string) => apiRequest<LeagueRanking>("/rankings/league", {}, token),
   globalRanking: (token: string) => apiRequest<GlobalRanking>("/rankings/global", {}, token),
+  groups: (token: string) => apiRequest<GroupSummary[]>("/groups", {}, token),
+  group: (token: string, id: string) => apiRequest<GroupDetail>(`/groups/${encodeURIComponent(id)}`, {}, token),
+  createGroup: (token: string, name: string, weeklyGoal: number) =>
+    apiRequest<GroupInvite>("/groups", { method: "POST", body: json({ name, weeklyGoal }) }, token),
+  joinGroup: (token: string, code: string) => apiRequest<GroupDetail>("/groups/join", { method: "POST", body: json({ code }) }, token),
+  newGroupCode: (token: string, id: string) =>
+    apiRequest<GroupInvite>(`/groups/${encodeURIComponent(id)}/invite-code`, { method: "POST" }, token),
+  leaveGroup: (token: string, id: string) =>
+    apiRequest<void>(`/groups/${encodeURIComponent(id)}/members/me`, { method: "DELETE" }, token),
   rankingPreferences: (token: string) => apiRequest<RankingPreferences>("/rankings/preferences", {}, token),
   updateRankingPreferences: (token: string, body: RankingPreferences) =>
     apiRequest<RankingPreferences>("/rankings/preferences", { method: "PUT", body: json(body) }, token),

@@ -228,6 +228,38 @@
   .ranking-days { font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; }
   .ranking-xp { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.5rem; text-align: right; }
   .ranking-prefs { display: grid; gap: 0.6rem; }
+  .groups { display: flex; flex-direction: column; gap: 1.25rem; }
+  .groups-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+  .groups-item {
+    width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0.45rem; text-align: left; cursor: pointer;
+    padding: 1rem 1.1rem; border-radius: var(--size-radius-card); color: var(--text-primary);
+    background: var(--surface-glass); border: 1px solid var(--border-glass);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .groups-item:hover { border-color: var(--action-text); }
+  .groups-item[aria-pressed="true"] { border-color: var(--action-text); background: color-mix(in srgb, var(--action) 14%, var(--surface-glass)); }
+  .groups-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .groups-item-name { font-weight: 700; font-size: 1.05rem; }
+  .groups-item-meta { font-size: 0.85rem; color: var(--text-secondary); }
+  .groups-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .groups-detail-head h2 { font-weight: 700; font-size: 1.35rem; }
+  .groups-goal {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5rem 0.9rem;
+    padding: 1rem; border-radius: var(--size-radius-card); background: var(--surface-sunken);
+  }
+  .groups-goal > :last-child { grid-column: 1 / -1; }
+  .groups-goal-icon {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--action); color: var(--text-on-action);
+  }
+  .groups-goal-icon svg { width: 22px; height: 22px; }
+  .groups-goal[data-met] .groups-goal-icon { background: var(--success); color: var(--palette-ink); }
+  .groups-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .groups-code { display: flex; flex-direction: column; gap: 0.6rem; }
+  .groups-forms { display: grid; gap: 1.25rem; }
+  @container app-content (min-width: 768px) {
+    .groups-forms { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  }
   @container app-content (max-width: 560px) {
     .ranking-hero { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
     .ranking-hero-icon { width: 52px; height: 52px; }
