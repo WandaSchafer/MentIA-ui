@@ -119,3 +119,36 @@ function hexToRgb(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 }
+
+describe("N-Back del catálogo", () => {
+  const categories = { "🐶": "animal", "🐱": "animal", "🍎": "fruta", "🍌": "fruta" };
+
+  it("por categoría coincide si es del mismo tipo y se juega con otro elemento de ese tipo", () => {
+    vi.useFakeTimers();
+    const done = play(item("N_BACK", { n: 1, trials: 12, matchRatio: 0.5, stimulusMs: 500, matchBy: "category" },
+      { symbols: Object.keys(categories), categories }));
+    expect(screen.getByText("¿Es del mismo tipo que el anterior?")).toBeInTheDocument();
+    advance(6500);
+    const outcome = done.mock.calls[0][0];
+    const metrics = outcome.metrics as { hits: number; misses: number; falseAlarms: number; correctRejections: number };
+    // Sin tocar nada: las coincidencias por tipo cuentan como perdidas.
+    expect(metrics.misses).toBeGreaterThan(0);
+    expect(metrics.misses + metrics.correctRejections).toBe(11);
+  });
+
+  it("sin dos categorías en la variante se juega por elemento", () => {
+    play(item("N_BACK", { n: 1, trials: 4, stimulusMs: 2000, matchBy: "category" }, { symbols: ["A", "B"] }));
+    expect(screen.getByText("¿Es igual al símbolo anterior?")).toBeInTheDocument();
+  });
+
+  it("con ayuda se pueden ver los anteriores", () => {
+    vi.useFakeTimers();
+    play(item("N_BACK", { n: 2, trials: 6, stimulusMs: 2000, help: true },
+      { symbols: ["🍞", "🔑", "⌚"], names: { "🍞": "pan", "🔑": "llave", "⌚": "reloj" } }));
+    expect(screen.queryByRole("button", { name: "Ver los anteriores" })).not.toBeInTheDocument();
+    advance(4100);
+    fireEvent.click(screen.getByRole("button", { name: "Ver los anteriores" }));
+    expect(screen.getByLabelText("Los anteriores").children).toHaveLength(2);
+    expect(screen.getByText(/^(pan|llave|reloj)$/)).toBeInTheDocument();
+  });
+});

@@ -145,7 +145,8 @@ export const GameSessionScreen: React.FC = () => {
               <Button variant="secondary" onClick={() => setPhase("play")}>Empezar ahora</Button>
             </div>
           )}
-          {phase === "play" && item && <Game key={item.sessionItemId} item={item} paused={hidden} onDone={onDone} />}
+          {phase === "play" && item && <Game key={item.sessionItemId} item={item} paused={hidden} onDone={onDone}
+            supervised={role === "SUPERVISED"} />}
           {phase === "saving" && <p aria-live="polite">Guardando tu resultado…</p>}
           {phase === "feedback" && last && (
             <div className="session-feedback" aria-live="polite">
