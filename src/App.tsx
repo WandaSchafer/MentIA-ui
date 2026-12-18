@@ -15,7 +15,8 @@ import { AppProvider, useApp } from "./context/AppContext";
 import { Header } from "./components/Header";
 import { BottomNav, navigationTabs } from "./components/BottomNav";
 import { AppBackground } from "./ui";
-import { BarChart3, History, Award } from "lucide-react";
+import { BarChart3, History, Award, Trophy } from "lucide-react";
+import { RankingScreen } from "./screens/RankingScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { GameSessionScreen } from "./screens/GameSessionScreen";
 import { ProgressScreen } from "./screens/ProgressScreen";
@@ -86,6 +87,8 @@ const MainLayout: React.FC = () => {
         return <HistoryScreen />;
       case "logros":
         return <AchievementsScreen />;
+      case "ranking":
+        return <RankingScreen />;
       case "progreso":
         return <ProgressScreen />;
       case "perfil":
@@ -122,13 +125,14 @@ const MainLayout: React.FC = () => {
               <button className="flow-link shrink-0" onClick={journey.clearNotice}>Cerrar</button>
             </div>
           )}
-          {journey.username && ["progreso", "historial", "logros"].includes(currentTab) && (
+          {journey.username && ["progreso", "historial", "logros", "ranking"].includes(currentTab) && (
             <div className="progress-navigation-frame">
               <nav aria-label="Secciones de progreso" className="section-nav">
                 {([
                   ["progreso", "Evolución", BarChart3],
                   ["historial", "Historial", History],
                   ["logros", "Logros", Award],
+                  ...(journey.isSupervised ? [] : [["ranking", "Ranking", Trophy]] as const),
                 ] as const).map(([tab, label, Icon]) => (
                   <button key={tab} aria-current={currentTab === tab ? "page" : undefined} onClick={() => setCurrentTab(tab)}>
                     <Icon aria-hidden="true" />{label}

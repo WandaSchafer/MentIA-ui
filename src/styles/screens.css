@@ -191,6 +191,55 @@
   /* En celular: personas, resumen y después sumar; en escritorio, personas y sumar a la izquierda y el resumen al lado. */
   .supervisor-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .supervisor-error { color: var(--danger); font-weight: 600; font-size: 0.9rem; }
+
+  /* Ranking (E2-10): ligas, mundial y grupos. Solo XP de la semana y días con actividad. */
+  .ranking-hero { display: flex; align-items: center; gap: 1.1rem; }
+  .ranking-hero h2 { font-family: var(--font-display, inherit); font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
+  .ranking-hero p { opacity: 0.9; }
+  .ranking-hero-week { font-size: 0.85rem; font-weight: 600; opacity: 0.8; margin-bottom: 0.2rem; }
+  .ranking-hero-icon {
+    flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    background: color-mix(in srgb, white 22%, transparent); border: 1px solid color-mix(in srgb, white 35%, transparent);
+  }
+  .ranking-hero-icon svg { width: 32px; height: 32px; }
+  .ranking-news {
+    padding: 0.75rem 1rem; border-radius: var(--size-radius-card); font-weight: 600; font-size: 0.95rem;
+    background: var(--surface-glass); border: 1px solid var(--border-glass);
+  }
+  .ranking-news[data-change="UP"] { border-color: var(--success); color: var(--success-text); }
+  .ranking-head { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; }
+  .ranking-head h2 { font-weight: 600; font-size: 1.1rem; }
+  .ranking-list { display: flex; flex-direction: column; gap: 0.35rem; }
+  .ranking-row {
+    display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem;
+    min-height: 48px; padding: 0.4rem 0.85rem; border-radius: var(--size-radius-pill);
+    background: var(--surface-sunken); border: 1px solid transparent; font-size: 0.95rem;
+  }
+  .ranking-row[data-me] { border-color: var(--action-text); background: color-mix(in srgb, var(--action) 16%, transparent); }
+  .ranking-row[data-zone="PROMOTE"] .ranking-position { background: var(--action); color: var(--text-on-action); }
+  .ranking-position {
+    width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem;
+    background: var(--surface-glass); font-variant-numeric: tabular-nums;
+  }
+  .ranking-name { display: flex; align-items: center; gap: 0.35rem; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ranking-me { font-weight: 500; color: var(--text-secondary); }
+  .ranking-zone-icon { width: 16px; height: 16px; flex: none; color: var(--action-text); }
+  .ranking-row[data-zone="DEMOTE"] .ranking-zone-icon { color: var(--text-secondary); }
+  .ranking-days { font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap; }
+  .ranking-xp { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.5rem; text-align: right; }
+  .ranking-prefs { display: grid; gap: 0.6rem; }
+  @container app-content (max-width: 560px) {
+    .ranking-hero { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+    .ranking-hero-icon { width: 52px; height: 52px; }
+    .ranking-hero-icon svg { width: 26px; height: 26px; }
+  }
+  @container app-content (max-width: 420px) {
+    .ranking-days { display: none; }
+    .ranking-row { grid-template-columns: 2.25rem minmax(0, 1fr) auto; }
+  }
+  @container app-content (min-width: 768px) {
+    .ranking-prefs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .supervisor-empty { padding: 1rem; border-radius: var(--size-radius-cell); border: 1px dashed var(--border-glass); color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
   .supervisor-form { display: flex; flex-direction: column; gap: 0.75rem; }
   .supervised-list { display: flex; flex-direction: column; gap: 0.5rem; }

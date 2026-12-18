@@ -7,7 +7,7 @@ import { APP_NAME } from "../brand";
 import { BrandLogo } from "./BrandLogo";
 
 /** Pantallas que muestran la navegación principal. */
-export const navigationTabs: ScreenTab[] = ["inicio", "entrenar", "biblioteca", "progreso", "perfil", "historial", "logros", "resultado", "admin", "acompanar"];
+export const navigationTabs: ScreenTab[] = ["inicio", "entrenar", "biblioteca", "progreso", "perfil", "historial", "logros", "ranking", "resultado", "admin", "acompanar"];
 
 const navItems: { tab: ScreenTab; label: string; Icon: LucideIcon; main?: boolean }[] = [
   { tab: "inicio", label: "Inicio", Icon: House },
@@ -44,7 +44,7 @@ export const BottomNav: React.FC = () => {
           <span aria-hidden="true">{APP_NAME}</span>
         </button>
         {(isSupervisor ? supervisorItems : isSupervised ? simpleItems : navItems).map(({ tab, label, Icon, main }) => {
-          const isActive = currentTab === tab || (tab === "progreso" && ["historial", "logros", "resultado"].includes(currentTab));
+          const isActive = currentTab === tab || (tab === "progreso" && ["historial", "logros", "ranking", "resultado"].includes(currentTab));
           return (
             <button key={tab} aria-current={isActive ? "page" : undefined} onClick={() => setCurrentTab(tab)}
               className="navigation-item" data-main={main || undefined}>

@@ -187,3 +187,8 @@
   }
   .app-frame .navigation-item[data-main] .navigation-icon svg { width: 18px; height: 18px; }
 }
+/* Con cuatro secciones en Progreso, en pantallas angostas se ven solo los nombres. */
+@media (max-width: 520px) {
+  .section-nav button svg { display: none; }
+  .section-nav button { font-size: 0.85rem; }
+}
