@@ -14,6 +14,8 @@ export interface GameProps {
   item: SessionItem;
   paused: boolean;
   onDone: (outcome: GameOutcome) => void;
+  /** Perfil supervisado: la voz viene prendida por defecto y lee más pausado. */
+  supervised?: boolean;
 }
 
 /**

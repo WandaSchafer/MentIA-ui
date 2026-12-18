@@ -19,6 +19,16 @@ export function tutorialFor(item: Pick<SessionItem, "exerciseType" | "params">):
     const n = Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1;
     const previous = Array.from({ length: n }, (_, i) => String.fromCharCode(65 + (i % 24)));
     const comparison = n === 1 ? "el anterior" : `el de ${n} lugares atrás`;
+    if (item.params.matchBy === "category") {
+      return {
+        summary: `Fijate si cada objeto es del mismo tipo que ${comparison}: por ejemplo, perro y gato son animales. Si es del mismo tipo, tocá «Coincide». Si no, esperá.`,
+        frames: [
+          { title: "Primero, mirá", caption: "Aparece un perro. Es un animal.", tiles: tiles(["🐶"]) },
+          { title: "Mismo tipo", caption: "Ahora aparece un gato. También es un animal: tocá «Coincide».", tiles: tiles(["🐶", "🐱"], [0, 1]), action: "Coincide ✓" },
+          { title: "Otro tipo", caption: "Ahora aparece una manzana. Es una fruta, no un animal: no toques nada y esperá.", tiles: tiles(["🐶", "🐱", "🍎"]), action: "Esperá sin tocar" },
+        ],
+      };
+    }
     return {
       summary: `Compará cada símbolo con ${comparison}. Tocá «Coincide» solo si son iguales. Si son distintos, esperá sin tocar nada.`,
       frames: [
@@ -117,11 +127,24 @@ export function guidedStepsFor(item: Pick<SessionItem, "exerciseType" | "params"
     const value = Number(item.params.n ?? 1);
     const n = Number.isFinite(value) ? Math.max(1, Math.floor(value)) : 1;
     const back = n === 1 ? "el símbolo anterior" : `el símbolo de ${n} lugares atrás`;
+    const help = item.params.help === true
+      ? ["Si no te acordás de los anteriores, tocá «Ver los anteriores» y aparecen un momento."] : [];
+    if (item.params.matchBy === "category") {
+      return [
+        "Van a aparecer objetos en la pantalla, de a uno por vez.",
+        `Cada vez que aparece uno nuevo, fijate si es del mismo tipo que ${n === 1 ? "el anterior" : `el de ${n} lugares atrás`}. Por ejemplo, un perro y un gato son los dos animales.`,
+        "Si son del mismo tipo, tocá el botón «Coincide».",
+        "Si son de distinto tipo, no toques nada. Esperá el siguiente.",
+        ...help,
+        "Equivocarse es parte de practicar. No pasa nada si te confundís.",
+      ];
+    }
     return [
       "Van a aparecer símbolos en la pantalla, de a uno por vez.",
       `Cada vez que aparece uno nuevo, comparalo con ${back}.`,
       "Si son iguales, tocá el botón «Coincide».",
       "Si son distintos, no toques nada. Esperá el siguiente.",
+      ...help,
       "Equivocarse es parte de practicar. No pasa nada si te confundís.",
     ];
   }
