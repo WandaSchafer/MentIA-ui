@@ -19,7 +19,7 @@ const READY_SECONDS = 5;
  * La mascota acompaña: saluda en las instrucciones y al terminar cada actividad festeja o se pone triste.
  */
 export const GameSessionScreen: React.FC = () => {
-  const { session, doneItems, recordAttempt, finish, abandon, assessment, categories, busy } = useJourney();
+  const { session, doneItems, recordAttempt, finish, abandon, assessment, categories, busy, role } = useJourney();
   const { setCurrentTab } = useApp();
   const pending = session ? session.items.filter((i) => !doneItems.includes(i.sessionItemId)) : [];
   const item = pending[0];
@@ -119,7 +119,8 @@ export const GameSessionScreen: React.FC = () => {
             <>
               <Mascot className="session-mascot" greeting={done === 0 ? "saludar" : "ninguna"} />
               <h2>{exerciseNames[item.exerciseType]}</h2>
-              <ExerciseTutorial key={item.sessionItemId} item={item} paused={hidden} guided={guided} onSeenAll={onSeenAll} />
+              <ExerciseTutorial key={item.sessionItemId} item={item} paused={hidden} guided={guided} supervised={role === "SUPERVISED"}
+                onSeenAll={onSeenAll} />
               {item.instructions && (
                 <details className="session-details" open={guided || undefined}>
                   <summary>Ver consigna de la actividad</summary>

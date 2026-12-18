@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2 } from "lucide-react";
+import { useSound } from "../hooks/useSound";
 import type { SessionItem } from "../services/api";
 import { guidedStepsFor, tutorialFor } from "../games/tutorials";
 
 /** Cada cuánto avanza solo el ejemplo en el modo breve. En el modo paso a paso no avanza solo. */
 const AUTOPLAY_MS = 4500;
 
-export function ExerciseTutorial({ item, paused = false, guided = false, onSeenAll }: {
+export function ExerciseTutorial({ item, paused = false, guided = false, supervised = false, onSeenAll }: {
   item: SessionItem;
   paused?: boolean;
   /** Paso a paso: consigna en pasos numerados, ejemplo que avanza solo cuando la persona toca «Siguiente». */
   guided?: boolean;
+  /** Perfil supervisado: la voz viene prendida por defecto y lee más pausado. */
+  supervised?: boolean;
   /** Se llama una vez cuando la persona llegó al último paso del ejemplo. */
   onSeenAll?: () => void;
 }) {
@@ -21,6 +24,8 @@ export function ExerciseTutorial({ item, paused = false, guided = false, onSeenA
   const [playing, setPlaying] = useState(!reduced && !guided);
   const [hidden, setHidden] = useState(document.hidden);
   const last = tutorial.frames.length - 1;
+  const sound = useSound(supervised);
+  const canRead = guided && sound.voice && sound.voiceAvailable;
   const frame = tutorial.frames[step];
 
   useEffect(() => {
@@ -45,6 +50,9 @@ export function ExerciseTutorial({ item, paused = false, guided = false, onSeenA
     if (step === last) onSeenAll?.();
   }, [step, last, onSeenAll]);
 
+  // La voz se corta al salir de la explicación.
+  useEffect(() => () => sound.stop(), [sound.stop]);
+
   function move(next: number) { setPlaying(false); setStep(next); }
   return (
     <section className="exercise-tutorial" aria-label="Cómo jugar" data-guided={guided || undefined}>
@@ -54,6 +62,11 @@ export function ExerciseTutorial({ item, paused = false, guided = false, onSeenA
           <ol className="tutorial-steps">
             {steps.map((text, i) => <li key={i}><span aria-hidden="true">{i + 1}</span><p>{text}</p></li>)}
           </ol>
+          {canRead && (
+            <button type="button" className="tutorial-listen" onClick={() => { void sound.say(steps.join(" ")); }}>
+              <Volume2 size={20} aria-hidden="true" />Escuchar la explicación
+            </button>
+          )}
         </>
       ) : (
         <p className="tutorial-summary">{tutorial.summary}</p>
