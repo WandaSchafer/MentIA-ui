@@ -66,6 +66,7 @@ export const ProfileScreen: React.FC = () => {
           </div>}
         </UiPanel>
 
+        <div className="screen-column">
         <ProfileSwitch />
         {isSupervised && <SupervisorsCard />}
 
@@ -113,16 +114,6 @@ export const ProfileScreen: React.FC = () => {
         </UiPanel>
 
         {!isSupervisor && <>
-        <UiPanel as="section" className="screen-section" aria-labelledby="colores-titulo">
-          <div className="account-head">
-            <div>
-              <h2 id="colores-titulo">Colores de los juegos</h2>
-              <p>Si te cuesta distinguir algunos colores, elegí una paleta segura o escondé los juegos de colores.</p>
-            </div>
-          </div>
-          <ColorSettings />
-        </UiPanel>
-
         <UiPanel as="section" className="screen-section" aria-labelledby="evaluacion-titulo">
           <div className="account-head">
             <div>
@@ -137,6 +128,21 @@ export const ProfileScreen: React.FC = () => {
 
         <ReminderCard />
         </>}
+        </div>
+
+        <div className="screen-column">
+        {!isSupervisor && (
+        <UiPanel as="section" className="screen-section" aria-labelledby="colores-titulo">
+          <div className="account-head">
+            <div>
+              <h2 id="colores-titulo">Colores de los juegos</h2>
+              <p>Si te cuesta distinguir algunos colores, elegí una paleta segura o escondé los juegos de colores.</p>
+            </div>
+          </div>
+          <ColorSettings />
+        </UiPanel>
+        )}
+
         <InstallAppCard />
 
         <UiPanel as="section" className="screen-section" aria-labelledby="acceso-titulo">
@@ -161,6 +167,7 @@ export const ProfileScreen: React.FC = () => {
           )}
           {isAdmin && <a href="/admin" className="flow-link">Panel de métricas de uso (página aparte)</a>}
         </UiPanel>
+        </div>
       </div>
 
       <Button variant="secondary" block className="account-logout" icon={<LogOut size={18} aria-hidden="true" />} onClick={logout}>

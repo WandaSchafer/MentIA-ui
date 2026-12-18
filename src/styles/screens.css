@@ -13,6 +13,9 @@
   .screen-header .ui-title { overflow-wrap: anywhere; }
   .screen-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .screen-section { display: flex; flex-direction: column; gap: 1rem; }
+  /* Columna de tarjetas apiladas (Perfil): cada columna crece sola y no deja huecos entre tarjetas de distinto alto. */
+  .screen-column { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; align-self: stretch; }
+  .screen-column > :last-child { flex-grow: 1; }
   .screen-section > h2 { font-weight: 600; font-size: 1.1rem; }
   .screen-note { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
 
@@ -103,15 +106,18 @@
   .library-icon svg { width: 24px; height: 24px; }
   .library-card h2 { font-weight: 700; font-size: 1.2rem; }
   .library-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.45; }
-  .library-list > li { display: flex; min-width: 0; animation: library-in 0.35s ease both; animation-delay: calc(min(var(--i, 0), 12) * 40ms); }
-  .library-list > li > .library-card { flex: 1; }
+  /* Cada tarjeta ocupa 5 filas de la grilla (subgrid): ícono, título, consigna, etiquetas y botón quedan a la misma altura en toda la fila. */
+  .library-list { row-gap: 0; }
+  .library-list > li { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 1rem; min-width: 0; animation: library-in 0.35s ease both; animation-delay: calc(min(var(--i, 0), 12) * 40ms); }
+  .library-list > li > .library-card { grid-row: span 5; display: grid; grid-template-rows: subgrid; row-gap: 0.9rem; }
+  .library-card > .library-tags { align-self: start; }
+  .library-card > :last-child { align-self: end; }
   @keyframes library-in { from { opacity: 0; transform: translateY(10px); } }
   @media (prefers-reduced-motion: reduce) { .library-list > li { animation: none; } }
   .library-card { transition: transform 0.2s ease, border-color 0.2s ease; }
   .library-card:not([data-locked]):hover { transform: translateY(-3px); border-color: var(--action-text); }
   .library-card[data-locked] .library-icon { background: var(--surface-sunken); color: var(--text-secondary); }
   .library-card[data-locked] h2 { color: var(--text-secondary); }
-  .library-card > :last-child { margin-top: auto; }
   .library-mix { gap: 1rem; }
   .library-mix > div { display: flex; flex-direction: column; gap: 0.4rem; }
   .library-mix h2 { font-weight: 700; }
