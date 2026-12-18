@@ -220,8 +220,13 @@ describe("Recorrido contra la API", () => {
 
     click("Juegos");
     await clickWhenReady("Jugar en mi nivel");
-    await clickWhenReady("Comenzar actividad");
+    await playSession();
     expect(api.calls.filter((c) => c.method === "POST" && c.path === "/sessions").at(-1)?.body).toBeUndefined();
+    // El resultado muestra el nivel de cada juego, con su área de etiqueta.
+    expect(await screen.findByRole("heading", { name: "Por juego" })).toBeInTheDocument();
+    expect(await screen.findByText("El distinto")).toBeInTheDocument();
+    expect(screen.getByText(/nivel 3 ↑ 5/)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Por área" })).toBeNull();
   });
 
   it("abandonar una sesión la deja en el historial sin resultado", async () => {

@@ -3,7 +3,7 @@ import { Celebration } from "../components/Celebration";
 import React, { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { categoryName, useJourney } from "../context/JourneyContext";
-import { mentiaApi, type SessionSummary } from "../services/api";
+import { mentiaApi, type SessionResult, type SessionSummary } from "../services/api";
 import { useApiData } from "../hooks/useApiData";
 import { Mascot, type MascotGreeting } from "../mascot";
 import { ArrowRight, Award, CheckCircle2, ChevronRight, Lock, PauseCircle } from "lucide-react";
@@ -36,12 +36,61 @@ export function resultReaction(result: {
   accuracy: number;
   gamification?: { leveledUp: boolean; unlockedAchievements: unknown[] } | null;
   categories?: { stageChallenge?: { passed: boolean } | null }[];
+  games?: { stageChallenge?: { passed: boolean } | null }[] | null;
 }): MascotGreeting {
   const g = result.gamification;
-  return result.categories?.some((c) => c.stageChallenge?.passed) || g?.leveledUp || (g?.unlockedAchievements.length ?? 0) > 0 || result.accuracy >= 0.6 ? "feliz" : "saludar";
+  return [...(result.categories ?? []), ...(result.games ?? [])].some((c) => c.stageChallenge?.passed) || g?.leveledUp || (g?.unlockedAchievements.length ?? 0) > 0 || result.accuracy >= 0.6 ? "feliz" : "saludar";
 }
+/** Nombre de cada juego según la biblioteca (/unlocks), por código. */
+function useGameNames(): Record<string, string> {
+  const unlocks = useApiData(mentiaApi.unlocks);
+  const names: Record<string, string> = {};
+  for (const c of unlocks.data?.categories ?? []) for (const g of c.games) names[g.exerciseCode] = g.name;
+  return names;
+}
+
+/** Resultado por juego (E2-22): cada juego tiene su nivel, con el área como etiqueta. */
+function GameResults({ result, assessment, names }: { result: SessionResult; assessment: boolean; names: Record<string, string> }) {
+  const { categories } = useJourney();
+  return (
+    <UiPanel as="section" aria-labelledby="resultado-juegos">
+      <h2 id="resultado-juegos" className="font-semibold mb-1">{assessment ? "Tu punto de partida por juego" : "Por juego"}</h2>
+      <div className="result-areas">
+        {(result.games ?? []).map((game) => {
+          const arrow = game.difficultyLevelAfter > game.difficultyLevelBefore ? "↑" : game.difficultyLevelAfter < game.difficultyLevelBefore ? "↓" : "→";
+          const name = names[game.exerciseCode] ?? "Juego";
+          const change = result.type === "TRAINING"
+            ? progressChange(game.difficultyLevelBefore, game.difficultyLevelAfter, game.levelProgressBefore ?? null, game.levelProgressAfter ?? null)
+            : null;
+          return (
+            <div key={game.exerciseCode} className="result-area">
+              <div className="result-area-row">
+                <span className="result-game-name">
+                  <span className="font-semibold">{name}</span>
+                  <span className="library-tag">{categoryName(categories, game.category)}</span>
+                </span>
+                <span>{Math.round(game.accuracy * 100)}% · nivel {game.difficultyLevelBefore} {arrow} {game.difficultyLevelAfter}</span>
+              </div>
+              {game.levelProgressAfter != null && <LevelProgress value={game.levelProgressAfter} label={`Progreso en el nivel de ${name}`} />}
+              {change && <p>{change}</p>}
+              {game.stageChallenge && (
+                <p className="result-stage" data-passed={game.stageChallenge.passed || undefined}>
+                  {game.stageChallenge.passed
+                    ? `Desafío superado: ganaste la insignia de la etapa ${game.stageChallenge.stage}.`
+                    : `Desafío de etapa ${game.stageChallenge.stage}: esta vez no alcanzó. Lo vas a volver a intentar cuando completes otra vez el nivel.`}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </UiPanel>
+  );
+}
+
 export function ResultsScreen() {
   const { result, categories } = useJourney();
+  const gameNames = useGameNames();
   const { setCurrentTab } = useApp();
   if (!result)
     return (
@@ -52,7 +101,8 @@ export function ResultsScreen() {
   const delta = result.comparison ? Math.round(result.comparison.accuracyDelta * 100) : null;
   const assessmentResult = result.type === "INITIAL_ASSESSMENT";
   const g = result.gamification;
-  const passed = result.categories.find((c) => c.stageChallenge?.passed);
+  const passed = [...(result.games ?? []), ...result.categories].find((c) => c.stageChallenge?.passed);
+  const perGame = !!result.games?.length;
   return (
     <div className="result-page">
       <UiPanel as="section" tone="highlight" className="result-hero" aria-labelledby="resultado-titulo">
@@ -64,7 +114,7 @@ export function ResultsScreen() {
         {result.type === "TRIAL" ? (
           <p className="ui-subtitle">Fue solo para conocerlo: no cambia tu nivel, tu XP ni tu racha.</p>
         ) : passed?.stageChallenge ? (
-          <p className="ui-subtitle">¡Cerraste la etapa {passed.stageChallenge.stage} de {categoryName(categories, passed.category)}!</p>
+          <p className="ui-subtitle">¡Cerraste la etapa {passed.stageChallenge.stage} de {"exerciseCode" in passed ? gameNames[passed.exerciseCode] ?? categoryName(categories, passed.category) : categoryName(categories, passed.category)}!</p>
         ) : g?.leveledUp ? (
           <p className="ui-subtitle">¡Subiste al nivel {g.level} de MentIA!</p>
         ) : delta !== null ? (
@@ -86,7 +136,8 @@ export function ResultsScreen() {
         <div><dt>Tiempo</dt><dd>{`${Math.round(result.totalTimeMs / 1000)} s`}</dd></div>
         {g && <div><dt>XP</dt><dd data-tone="success">{`+${g.xpEarned}`}</dd></div>}
       </dl>
-      {result.categories.length > 0 && (
+      {perGame && <GameResults result={result} assessment={assessmentResult} names={gameNames} />}
+      {!perGame && result.categories.length > 0 && (
         <UiPanel as="section" aria-labelledby="resultado-areas">
           <h2 id="resultado-areas" className="font-semibold mb-1">{assessmentResult ? "Tu punto de partida por área" : "Por área"}</h2>
           <div className="result-areas">

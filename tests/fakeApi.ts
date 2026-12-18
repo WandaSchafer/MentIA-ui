@@ -218,6 +218,9 @@ export function installFakeApi() {
         correctCount: session.attempts, errorCount: 0, accuracy: 1, totalTimeMs: 2000,
         categories: [{ category: "ATENCION", itemsCompleted: 1, accuracy: 1, avgResponseTimeMs: 1000, difficultyLevelBefore: 3, difficultyLevelAfter: 5, levelProgressBefore: 80, levelProgressAfter: 50 }],
         adaptations: [{ category: "ATENCION", from: 3, to: 5, direction: "UP" }],
+        games: session.type === "TRAINING"
+          ? [{ exerciseCode: "ODD_ONE_OUT", category: "ATENCION", itemsCompleted: 1, accuracy: 1, difficultyLevelBefore: 3, difficultyLevelAfter: 5, levelProgressBefore: 80, levelProgressAfter: 50, stageChallenge: null }]
+          : undefined,
         comparison: null,
         gamification: { xpEarned: 25, xpTotal: 25, level: 1, leveledUp: false, unlockedAchievements: [{ code: "FIRST_SESSION", name: "Primer paso" }] },
       };
