@@ -11,12 +11,18 @@ import { ColorSettings } from "../components/ColorSettings";
 import { ProfileSwitch } from "../components/ProfileSwitch";
 import { SupervisorsCard } from "../components/SupervisorsCard";
 import { useGuidedExplanations, type ExplanationStyle } from "../hooks/useGuidedExplanations";
+import { useSound } from "../hooks/useSound";
 import { Button, Chip, Panel as UiPanel, Segmented, TextField } from "../ui";
 
 const themes = [
   { value: "light", label: "Claro" },
   { value: "dark", label: "Oscuro" },
   { value: "system", label: "Sistema" },
+] as const;
+
+const onOff = [
+  { value: "on", label: "Sí" },
+  { value: "off", label: "No" },
 ] as const;
 
 const explanationStyles: { value: ExplanationStyle; label: string }[] = [
@@ -29,6 +35,7 @@ export const ProfileScreen: React.FC = () => {
   const { userStats, setCurrentTab } = useApp();
   const { theme, setTheme } = useTheme();
   const { style: explanations, setStyle: setExplanations } = useGuidedExplanations();
+  const sound = useSound(isSupervised);
   const [password, setPassword] = useState("");
   const [newCode, setNewCode] = useState("");
   const [codeError, setCodeError] = useState("");
@@ -109,6 +116,15 @@ export const ProfileScreen: React.FC = () => {
             <p className="screen-note">
               «Paso a paso» explica cada juego en pasos numerados, con letra más grande, un ejemplo que avanza cuando vos
               querés y unos segundos para prepararte antes de empezar.
+            </p>
+            <Segmented label="Sonidos de los juegos" options={[...onOff]} value={sound.sounds ? "on" : "off"}
+              onChange={(value) => sound.setSounds(value === "on")} />
+            <Segmented label="Leer en voz alta" options={[...onOff]} value={sound.voice ? "on" : "off"}
+              onChange={(value) => sound.setVoice(value === "on")} />
+            <p className="screen-note">
+              {sound.voiceAvailable
+                ? "La voz lee las explicaciones y, en algunos juegos, lo que va pasando. Usa la voz de tu dispositivo."
+                : "Tu dispositivo no tiene una voz en español disponible. Los juegos muestran todo en texto igual."}
             </p>
           </>}
         </UiPanel>
